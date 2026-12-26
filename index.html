@@ -1,0 +1,1904 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Antonio Criminisi">
+<meta name="description" content="An interactive tutorial on classifiers and decision models: fixed classes, convolutional networks, small language models with a trained head, and Transformers that read the list of classes as text.">
+<title>6. Classifiers and Decision Models</title>
+<script>
+  (() => {
+    const param = new URLSearchParams(window.location.search).get("scoutTheme");
+    const theme =
+      param || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    document.documentElement.setAttribute("data-theme", theme);
+  })();
+</script>
+<style>
+:root {
+  color-scheme: light;
+  --cp-bg: #f7f4ef;
+  --cp-bg-elevated: #fcfbf8;
+  --cp-surface: #ffffff;
+  --cp-surface-soft: #f5f5f5;
+  --cp-border: #dedede;
+  --cp-border-strong: #919191;
+  --cp-text: #242424;
+  --cp-text-muted: #5c5c5c;
+  --cp-text-soft: #6f6f6f;
+  --cp-accent: #b11f4b;
+  --cp-accent-hover: #9a1a41;
+  --cp-accent-soft: rgba(177, 31, 75, 0.08);
+  --cp-accent-fg: #ffffff;
+  --cp-success: #16a34a;
+  --cp-danger: #dc2626;
+  --cp-warning: #f59e0b;
+  --cp-link: #0078d4;
+  --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.12);
+  --cp-overlay: rgba(255, 255, 255, 0.8);
+  --cp-panel: rgba(255, 255, 255, 0.86);
+  --cp-panel-strong: rgba(255, 255, 255, 0.96);
+  --cp-sheen: rgba(255, 255, 255, 0.55);
+  --cp-highlight: rgba(177, 31, 75, 0.12);
+}
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --cp-bg: #3d3b3a;
+  --cp-bg-elevated: #343231;
+  --cp-surface: #292929;
+  --cp-surface-soft: #2e2e2e;
+  --cp-border: #474747;
+  --cp-border-strong: #5f5f5f;
+  --cp-text: #dedede;
+  --cp-text-muted: #919191;
+  --cp-text-soft: #b0b0b0;
+  --cp-accent: #fd8ea1;
+  --cp-accent-hover: #fb7b91;
+  --cp-accent-soft: rgba(253, 142, 161, 0.14);
+  --cp-accent-fg: #1a1a1a;
+  --cp-success: #4ade80;
+  --cp-danger: #f87171;
+  --cp-warning: #fbbf24;
+  --cp-link: #4da6ff;
+  --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.32);
+  --cp-overlay: rgba(41, 41, 41, 0.88);
+  --cp-panel: rgba(41, 41, 41, 0.72);
+  --cp-panel-strong: rgba(41, 41, 41, 0.96);
+  --cp-sheen: rgba(255, 255, 255, 0.04);
+  --cp-highlight: rgba(253, 142, 161, 0.12);
+}
+html[data-theme="light"] {
+  --cp-bg-cool: color-mix(in srgb, var(--cp-surface-soft) 95%, var(--cp-link));
+  --cp-bg: color-mix(in srgb, var(--cp-bg-cool) 72%, var(--cp-surface));
+  --cp-bg-light: color-mix(in srgb, var(--cp-bg-cool) 45%, var(--cp-surface));
+}
+* { box-sizing: border-box; }
+html { accent-color: var(--cp-accent); --cp-title-ink: CanvasText; }
+body {
+  margin: 0; background: var(--cp-bg); color: var(--cp-text);
+  font: 17px/1.55 "Segoe UI", Aptos, Calibri, -apple-system, BlinkMacSystemFont, sans-serif;
+}
+html[data-theme="light"] body {
+  background-image: linear-gradient(125deg, var(--cp-bg-light), var(--cp-bg-cool) 45%, var(--cp-bg) 72%, var(--cp-bg-light));
+  background-attachment: fixed;
+}
+html[data-theme="dark"] body { --cp-text-muted: var(--cp-text-soft); }
+main, header, footer { padding-inline: clamp(28px, 3.5vw, 72px); }
+h1, h3, p, figure, pre, ul, ol { margin: 0; }
+h1, h3 { line-height: 1.15; }
+h3 { font-size: 19px; font-weight: 650; letter-spacing: -.015em; text-wrap: balance; }
+p { text-wrap: pretty; }
+button, summary, input[type="range"] { cursor: pointer; -webkit-tap-highlight-color: var(--cp-accent-soft); }
+button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  font: inherit; font-weight: 600; font-size: 15px; color: inherit;
+  padding: 8px 12px; min-height: 40px; border-radius: .625rem;
+  background: var(--cp-surface); border: 1px solid var(--cp-border);
+  transition: background-color .15s, color .15s, border-color .15s;
+}
+button:enabled:hover { color: var(--cp-accent); border-color: var(--cp-accent); }
+button.primary, button[aria-pressed="true"] {
+  background: var(--cp-accent); color: var(--cp-accent-fg); border-color: var(--cp-accent);
+}
+button.primary:enabled:hover, button[aria-pressed="true"]:enabled:hover {
+  background: var(--cp-accent-hover); color: var(--cp-accent-fg);
+}
+button:disabled { opacity: .52; cursor: default; }
+.plain { background: none; border: none; padding-inline: 4px; }
+:focus-visible { outline: 3px solid var(--cp-accent); outline-offset: 4px; }
+[hidden] { display: none !important; }
+svg { display: block; width: 100%; }
+.row, .spread, .mast, .brand { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.spread, .mast { justify-content: space-between; }
+.mast { padding: 20px 0; border-bottom: 1px solid var(--cp-border); }
+.brand { font-size: 19px; font-weight: 650; letter-spacing: -.03em; gap: 10px; }
+.brand svg { width: 42px; color: var(--cp-accent); }
+.cover { display: grid; grid-template-columns: 1fr 1.1fr; gap: 40px; align-items: center; padding: 24px 0 28px; }
+.intro { container-type: inline-size; }
+h1 { color: var(--cp-title-ink); font-size: clamp(22px, 8.8cqi, 88px); font-weight: 650; line-height: 1.02; letter-spacing: -.04em; }
+h1 span { color: var(--cp-accent); display: block; }
+.intro p { margin-top: 20px; color: var(--cp-text-muted); max-width: 52ch; font-size: clamp(18px, 1.2vw, 22px); }
+.intro .byline { margin: 12px 0 0; font-size: 1em; color: var(--cp-text); align-items: baseline; gap: 0 12px; }
+.intro .view-hint { margin-top: 20px; font-size: 14px; color: var(--cp-text-soft); }
+.author { display: inline-grid; }
+.subtle, .note, figcaption { font-size: 15px; color: var(--cp-text-muted); }
+.scene { margin: auto; width: 100%; max-width: 820px; text-align: center; }
+.scene svg { overflow: visible; stroke: var(--cp-text); stroke-width: 1.7; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.scene text { font: 600 17px "Segoe UI", Aptos, Calibri, sans-serif; fill: var(--cp-text); stroke: none; text-anchor: middle; }
+.scene .road { stroke: var(--cp-border-strong); stroke-dasharray: 4 6; stroke-width: 2; }
+.scene .wash { fill: var(--cp-highlight); stroke: none; }
+.scene .ink { stroke: var(--cp-accent); }
+.scene .trace { stroke-width: 3.5; stroke-dasharray: 1; animation: draw .8s ease-out both; }
+.scene figcaption { display: grid; justify-items: center; gap: 12px; margin-top: 8px; }
+.scene figcaption p { min-height: 3.1em; max-width: 60ch; }
+.choice { display: inline-flex; padding: 3px; background: var(--cp-surface); border: 1px solid var(--cp-border); border-radius: 13px; gap: 4px; }
+.choice button { min-width: 0; font-size: 16px; line-height: 1.25; border: 0; }
+@keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes arrive { from { opacity: .25; transform: translateY(-5px); } }
+details { border-top: 1px solid var(--cp-border); scroll-margin-top: 12px; }
+details:last-of-type { border-bottom: 1px solid var(--cp-border); }
+summary {
+  display: grid; grid-template-columns: 48px 1fr auto 24px; align-items: center; gap: 12px;
+  list-style: none; min-height: 48px; padding: 6px 4px;
+}
+summary::-webkit-details-marker { display: none; }
+summary::after { content: "+"; font: 300 28px/1 "Segoe UI", sans-serif; color: var(--cp-text-muted); text-align: center; }
+details[open] summary::after { content: "\2212"; }
+summary:hover .topic, details[open] .topic, summary:hover::after { color: var(--cp-accent); }
+.index { font-family: Consolas, "Courier New", Courier, monospace; }
+.index { color: var(--cp-accent); font-size: 16px; }
+.topic { font-size: clamp(20px, 2.2vw, 25px); line-height: 1.25; letter-spacing: -.025em; font-weight: 620; }
+summary .subtle { margin-right: 16px; }
+.lesson { margin: 4px 0 36px; }
+.lesson, .prose, .lab { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; align-content: start; }
+.lesson > *, .prose > *, .lab > * { min-width: 0; overflow-wrap: anywhere; }
+.prose > p:first-child { padding: 14px 18px; border-left: 4px solid var(--cp-accent); background: var(--cp-accent-soft); border-radius: 0 10px 10px 0; font-size: 1.06em; }
+.prose:only-child { max-width: 92ch; }
+.prose ul, .prose ol { display: grid; gap: 8px; padding-left: 1.3em; }
+.prose li::marker { color: var(--cp-accent); }
+a { color: var(--cp-link); text-underline-offset: 3px; }
+.cite { color: var(--cp-text-muted); font-size: .9em; text-decoration: underline dotted var(--cp-border-strong); }
+a:hover, a:focus-visible { color: var(--cp-accent); text-decoration-color: currentColor; }
+.prose ol.refs { gap: 6px; padding-left: 2.2em; font-size: 15px; line-height: 1.45; }
+.refs li { padding: 4px 10px; margin-left: -10px; border-radius: 8px; scroll-margin-top: 24px; }
+.refs li:target { background: var(--cp-highlight); }
+.refs .note { display: block; font-size: 14px; }
+footer { display: flex; justify-content: flex-end; padding-block: 24px 36px; }
+footer a { color: inherit; }
+.lab {
+  gap: 12px; padding: clamp(14px, 2.4vw, 26px); background: var(--cp-surface);
+  border: 1px solid var(--cp-border); border-radius: 16px; line-height: 1.45;
+  font-variant-numeric: tabular-nums; container-type: inline-size;
+}
+.lab .plain, .accent, .lab label strong { color: var(--cp-accent); }
+.lab label { font-size: 16px; }
+.lab input[type="range"] { display: block; width: 100%; min-width: 0; margin: 4px 0 0; height: 28px; }
+.lab output { display: block; background: var(--cp-accent-soft); border-left: 3px solid var(--cp-accent); padding: 10px 14px; }
+.lab .note, .lab figcaption { line-height: 1.4; }
+.note strong { color: var(--cp-text); }
+.plot { max-width: 540px; margin: 0 auto; fill: var(--cp-text); font: 15px "Segoe UI", Aptos, Calibri, sans-serif; }
+.grid { stroke: var(--cp-border); fill: none; }
+.guide { stroke: var(--cp-text-muted); stroke-dasharray: 4 4; fill: none; }
+.curve { stroke: var(--cp-accent); stroke-width: 2.6; fill: none; stroke-linecap: round; }
+.spot { fill: var(--cp-accent); stroke: var(--cp-surface); stroke-width: 1.5; }
+.label { fill: var(--cp-accent); font-weight: 650; }
+.tick { fill: var(--cp-text-muted); font-size: 14px; }
+.math { line-height: 1.45; text-align: center; }
+/* The same maths typefaces as Tutorials 1 and 2: Cambria Math for upright symbols, Cambria for italic variables. */
+math { font-family: "Cambria Math", Cambria, "Times New Roman", serif; font-size: 1.1em; }
+.math, sub, sup { font-family: "Cambria Math", Cambria, "Times New Roman", serif; font-variant-numeric: lining-nums tabular-nums; }
+i { font-family: Cambria, "Cambria Math", "Times New Roman", serif; font-size: 1.1em; }
+:is(.math, sub, sup) i { font-size: 1em; }
+sub, sup { font-size: .72em; line-height: 0; position: relative; vertical-align: baseline; }
+sub { top: .24em; }
+sup { top: -.5em; }
+.formula { display: flex; justify-content: center; overflow-x: auto; padding: 4px 0; }
+math[display="block"] { font-size: inherit; }
+.nowrap { white-space: nowrap; }
+table { width: 100%; border-collapse: collapse; font-size: 16px; }
+th, td { padding: 8px; text-align: left; border-bottom: 1px solid var(--cp-border); }
+thead th { font-size: 14px; color: var(--cp-text-muted); font-weight: 600; }
+#answers { display: grid; gap: 8px; }
+#answers button { text-align: left; justify-content: start; }
+#answers [aria-pressed="true"] { opacity: 1; }
+@media (min-width: 1200px) {
+  .lesson { align-items: start; font-size: clamp(17px, 1vw, 21px); }
+  .lesson:has(> .lab) { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); column-gap: clamp(32px, 3vw, 72px); }
+  .lesson > .lab { position: sticky; top: 24px; max-height: calc(100dvh - 48px); overflow-y: auto; scrollbar-width: thin; }
+}
+@media (max-width: 900px) {
+  main, header, footer { padding-inline: 24px; }
+  .cover { gap: 20px; padding-block: 20px 24px; }
+  summary { grid-template-columns: 40px 1fr 24px; gap: 3px 8px; }
+  summary .subtle { grid-column: 2; margin: 0; }
+  summary::after { grid-column: 3; grid-row: 1 / 3; }
+  .index { grid-row: 1 / 3; }
+  .lesson { margin-top: 12px; }
+}
+@media (max-width: 720px) {
+  main, header, footer { padding-inline: 20px; }
+  .mast { padding-block: 12px; }
+  .brand { font-size: 17px; gap: 6px; }
+  .brand svg { width: 32px; }
+  .cover { grid-template-columns: minmax(0, 1fr); padding-block: 16px 20px; gap: 16px; }
+  .intro p { margin-top: 16px; font-size: 17px; }
+  .scene { max-width: 480px; }
+  .lab { padding: 16px 12px; }
+  .lesson { font-size: 16px; gap: 16px; }
+  summary { grid-template-columns: 28px minmax(0, 1fr) 20px; padding-inline: 0; }
+  summary .subtle { font-size: 14px; }
+}
+@media (max-width: 900px) and (min-width: 721px), (max-width: 520px) {
+  .scene button { padding: 8px 6px; font-size: 14px; }
+  .scene text { font-size: 20px; }
+  .scene figcaption p { min-height: 4.65em; }
+}
+@media (max-width: 410px) {
+  main, header, footer { padding-inline: 14px; }
+  .lab { margin-inline: -6px; padding: 12px 10px; }
+  .choice { flex-wrap: wrap; justify-content: center; gap: 2px; }
+  .scene button { font-size: 13px; }
+  button { padding: 7px 8px; font-size: 14px; }
+  .prose > p:first-child { padding: 10px 12px; }
+}
+/* Tutorial 6. Rose is the model and what we select, amber is what goes wrong, green is what’s right, blue and violet tell the rest apart. */
+html {
+  --role-fact: var(--cp-link);
+  --role-fact-text: color-mix(in srgb, var(--cp-link) 85%, var(--cp-text));
+  --role-fact-soft: color-mix(in srgb, var(--cp-link) 12%, transparent);
+  --role-error: color-mix(in srgb, var(--cp-warning) 78%, var(--cp-text));
+  --role-error-fill: var(--cp-warning);
+  --role-error-text: color-mix(in srgb, var(--cp-warning) 50%, var(--cp-text));
+  --role-error-soft: color-mix(in srgb, var(--cp-warning) 18%, transparent);
+  --role-error-ink: var(--cp-text);
+  --role-good: var(--cp-success);
+  --role-good-text: color-mix(in srgb, var(--cp-success) 65%, var(--cp-text));
+  --role-good-soft: color-mix(in srgb, var(--cp-success) 14%, transparent);
+  --role-second: color-mix(in srgb, var(--cp-link) 50%, var(--cp-accent));
+}
+html[data-theme="dark"] { --role-error-ink: var(--cp-surface); }
+.blue { color: var(--role-fact-text); }
+.amber { color: var(--role-error-text); }
+.green { color: var(--role-good-text); }
+.violet { color: var(--role-second); }
+.hint { margin-top: -6px; font-size: 15px; color: var(--cp-text-muted); }
+button { display: inline-block; }
+.live { max-width: none; margin: 0; overflow: visible; user-select: none; -webkit-user-select: none; }
+.pair { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px 20px; align-items: start; }
+.pair > * { min-width: 0; }
+.play { min-width: 4.8em; }
+.try { font-size: 15px; color: var(--cp-text-muted); }
+.v { font-family: Cambria, "Cambria Math", "Times New Roman", serif; font-style: italic; font-size: 1.1em; }
+.halo { paint-order: stroke; stroke: var(--cp-surface); stroke-width: 4px; stroke-linejoin: round; }
+.strong { font-weight: 650; }
+.data { fill: var(--role-fact); }
+:is(.label, .tick).blue { fill: var(--role-fact-text); }
+:is(.label, .tick).amber { fill: var(--role-error-text); }
+:is(.label, .tick).green { fill: var(--role-good-text); }
+:is(.label, .tick).violet { fill: var(--role-second); }
+:is(.curve, .back).blue { stroke: var(--role-fact); }
+.curve.amber { stroke: var(--role-error); }
+:is(.curve, .guide).green { stroke: var(--role-good); }
+.guide.green { stroke-width: 1.75; }
+.curve.violet { stroke: var(--role-second); }
+.faint { opacity: .4; }
+.dotted { stroke-dasharray: 1 6; stroke-width: 2.2; }
+.dashed { stroke-dasharray: 5 5; }
+.key { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 18px; font-size: 14px; color: var(--cp-text-muted); }
+.key span::before { content: ""; display: inline-block; width: 14px; height: 0; margin-right: 6px; vertical-align: middle; border-top: 3px solid var(--cp-accent); }
+.key .dots::before { width: 9px; height: 9px; border: 0; border-radius: 50%; background: var(--role-fact); }
+.key .bars::before { width: 8px; height: 14px; border: 0; background: var(--role-error-fill); opacity: .55; }
+.sideways { cursor: ew-resize; touch-action: pan-y; }
+.upright { cursor: ns-resize; }
+.anywhere { cursor: grab; }
+.dragging { cursor: grabbing; }
+.grip { fill: transparent; touch-action: none; }
+th, td { overflow-wrap: break-word; }
+.lab output { min-height: calc(2.9em + 20px); background: var(--cp-surface-soft); border-color: var(--cp-border-strong); }
+.lab output.good { background: var(--role-good-soft); border-color: var(--role-good); }
+.lab output.bad { background: var(--role-error-soft); border-color: var(--role-error); }
+.lab output a:not(:hover, :focus-visible) { color: color-mix(in srgb, var(--cp-link) 60%, var(--cp-text)); }
+#answers button { display: flex; }
+#answers .right { opacity: 1; background: var(--role-good-soft); border-color: var(--role-good); color: var(--role-good-text); }
+#answers .wrong { background: var(--role-error-soft); border-color: var(--role-error); color: var(--role-error-text); }
+#answers .right::after { content: "✓"; content: "✓" / "right answer"; margin-left: auto; }
+#answers .wrong::after { content: "✕"; content: "✕" / "wrong answer"; margin-left: auto; }
+/* Pictures made of pixels */
+.pixels { image-rendering: pixelated; }
+.framed { fill: none; stroke: var(--cp-border-strong); stroke-width: 1; }
+.seam { stroke: var(--cp-surface); stroke-width: 1; fill: none; opacity: .75; }
+.picked { fill: none; stroke: var(--cp-accent); stroke-width: 3; }
+.picked-halo { fill: none; stroke: var(--cp-surface); stroke-width: 6; }
+.cellbox { fill: var(--cp-surface-soft); }
+.small { font-size: 12.5px; }
+.forth { stroke: var(--cp-text-muted); stroke-width: 1.8; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.label.dark { fill: var(--cp-text); }
+.next-action { min-width: 11em; }
+.live[tabindex] { border-radius: 6px; }
+.track { fill: var(--track); }
+.bar.rose { fill: var(--cp-accent); }
+.bar.blue { fill: var(--role-fact); }
+.bar.amber { fill: var(--role-error-fill); }
+.bar.green { fill: var(--role-good); }
+.bar.violet { fill: var(--role-second); }
+.on-tile { fill: var(--cp-accent-fg); font-size: 12.5px; font-weight: 650; }
+.rose-ink { fill: var(--cp-accent); }
+.spot.green { fill: var(--role-good); }
+/* Shared space */
+.orbit { fill: var(--cp-surface-soft); stroke: var(--cp-border); }
+.ray { stroke-width: 2.4; fill: none; stroke-linecap: round; }
+.ray.words { stroke-dasharray: 4 5; }
+.edge { fill: none; stroke-width: 3; }
+:is(.ray, .edge).blue { stroke: var(--role-fact); }
+:is(.ray, .edge).amber { stroke: var(--role-error-fill); }
+:is(.ray, .edge).green { stroke: var(--role-good); }
+:is(.ray, .edge).violet { stroke: var(--role-second); }
+.word { stroke: var(--cp-surface); stroke-width: 1.5; }
+.word.blue { fill: var(--role-fact); }
+.word.amber { fill: var(--role-error-fill); }
+.word.green { fill: var(--role-good); }
+.word.violet { fill: var(--role-second); }
+.on-word { fill: var(--cp-surface); font-weight: 700; font-size: 13px; }
+html[data-theme="light"] .word:is(.amber, .green) + .on-word { fill: var(--cp-text); }
+.key .plainkey::before { content: none; }
+.key .plainkey b { color: var(--cp-text); }
+/* Looking at a picture */
+.hidden-patch { fill: var(--cp-border-strong); stroke: var(--cp-surface); }
+.looked { fill: none; stroke: var(--cp-accent); }
+.dim { fill: var(--cp-surface); }
+/* Sound */
+.window { fill: var(--role-second); opacity: .2; }
+.wave { fill: var(--role-fact); stroke: var(--role-fact); stroke-width: .8; }
+.playhead { stroke: var(--cp-accent); stroke-width: 2; fill: none; }
+.spectrum { fill: var(--role-second); opacity: .75; }
+/* Noise */
+.thumb { stroke: var(--cp-border-strong); fill: none; }
+/* Screens */
+.hit { fill: var(--role-good); stroke: var(--cp-surface); stroke-width: 1; }
+.missed { fill: var(--role-error-fill); stroke: var(--role-error-ink); stroke-width: 1; }
+.aim { fill: none; stroke: var(--cp-accent); stroke-width: 2.5; }
+.pointer { fill: var(--cp-accent); stroke: var(--cp-surface); stroke-width: 1.6; stroke-linejoin: round; }
+.ripple { fill: var(--cp-accent-soft); stroke: var(--cp-accent); stroke-width: 2; }
+.mark { fill: var(--cp-accent); }
+.phases { --step: var(--role-fact); --step-text: var(--role-fact-text); --step-soft: var(--role-fact-soft); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; padding: 0; margin: 0; list-style: none; }
+.phases li { position: relative; padding: 7px 10px; border: 1px solid var(--cp-border); border-radius: 10px; font-size: 14px; line-height: 1.35; color: var(--cp-text-muted); min-height: 5.6em; }
+.phases li:nth-child(2) { --step: var(--cp-accent); --step-text: var(--cp-accent); --step-soft: var(--cp-accent-soft); }
+.phases li:nth-child(3) { --step: var(--role-error); --step-text: var(--role-error-text); --step-soft: var(--role-error-soft); }
+.phases li + li::before { content: "\2192"; position: absolute; right: 100%; top: 50%; width: 20px; margin-top: -.65em; text-align: center; color: var(--cp-text-muted); }
+.phases strong { display: block; font-size: 15px; color: var(--step-text); }
+.phases .now { border-color: var(--step); background: var(--step-soft); color: var(--cp-text); }
+.log { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; min-height: 30px; font: 14px/1.4 Consolas, "Courier New", Courier, monospace; }
+.log li { padding: 4px 9px; border-radius: 6px; background: var(--track); }
+.log .stale { background: var(--role-error-soft); color: var(--role-error-text); }
+/* Runs */
+.run { stroke: var(--cp-surface); stroke-width: 1; }
+.run.done { fill: var(--role-good); }
+.run.stuck { fill: var(--cp-border-strong); }
+.run.paid { fill: var(--role-error-fill); }
+.key .done::before, .key .stuck::before, .key .paid::before { width: 10px; height: 10px; border: 0; border-radius: 50%; background: var(--role-good); }
+.key .stuck::before { background: var(--cp-border-strong); }
+.key .paid::before { background: var(--role-error-fill); }
+/* Cover */
+.scene .panel { fill: var(--cp-surface); stroke: var(--cp-border-strong); }
+.scene .fill-blue { fill: var(--role-fact); stroke: none; }
+.scene .fill-rose { fill: var(--cp-accent); stroke: none; }
+.scene .fill-amber { fill: var(--role-error-fill); stroke: none; }
+.scene .fill-green { fill: var(--role-good); stroke: none; }
+.scene .line-blue { stroke: var(--role-fact); stroke-width: 3; }
+.scene .line-rose { stroke: var(--cp-accent); stroke-width: 3; }
+.scene .line-amber { stroke: var(--role-error); stroke-width: 3; }
+.scene .soft-blue { fill: var(--role-fact-soft); stroke: none; }
+.scene .soft-rose { fill: var(--cp-accent-soft); stroke: var(--cp-accent); stroke-width: 2; }
+.scene .soft-line { fill: var(--track); stroke: none; }
+.scene .faded { opacity: .55; }
+.scene .flow { stroke: var(--cp-text-muted); stroke-width: 2; }
+@media (max-width: 480px) {
+  th, td { padding: 7px 4px; font-size: 14px; }
+  :is(th, td):first-child { padding-left: 0; }
+  :is(th, td):last-child { padding-right: 0; }
+}
+@container (min-width: 600px) {
+  .pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@container (max-width: 480px) {
+  .choice { flex-wrap: wrap; }
+  .choice button { flex: 1 0 auto; }
+  .lab output { min-height: calc(4.35em + 20px); }
+  .phases { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .phases li { min-height: 0; }
+  .phases li + li::before { content: none; }
+}
+/* The desks: each class keeps its color through the whole tutorial. */
+.region { shape-rendering: crispEdges; }
+.region.blue { fill: var(--role-fact); }
+.region.amber { fill: var(--role-error-fill); }
+.region.violet { fill: var(--role-second); }
+.cell { stroke: var(--cp-surface); stroke-width: 1; }
+.cell.plus { fill: var(--role-fact); }
+.cell.minus { fill: var(--role-error-fill); }
+.cell.empty { fill: var(--track); }
+.vacant { fill: none; stroke: var(--cp-border-strong); stroke-dasharray: 4 4; }
+.probe { fill: var(--cp-accent); stroke: var(--cp-surface); stroke-width: 2; }
+.on-probe { fill: var(--cp-accent-fg); font-weight: 700; font-size: 15px; }
+.beam { fill: none; stroke: var(--cp-accent); stroke-linecap: round; }
+.chip { fill: var(--track); }
+.chip.found { fill: var(--cp-accent-soft); }
+.tab { fill: var(--cp-surface); stroke: var(--cp-border-strong); }
+.tab.now { fill: var(--cp-accent-soft); stroke: var(--cp-accent); stroke-width: 2; }
+.scorer { fill: var(--role-good-soft); stroke: var(--role-good); }
+.glow { fill: var(--cp-accent); }
+.dark-tile { fill: var(--cp-surface-soft); stroke: var(--cp-border); }
+.press { cursor: pointer; }
+.average { stroke: var(--cp-accent); stroke-width: 2.5; }
+.run.ok { fill: var(--role-good); }
+.run.bad { fill: var(--role-error-fill); }
+.run.person { fill: var(--cp-border-strong); }
+.key .right::before, .key .wrong::before, .key .passed::before { width: 10px; height: 10px; border: 0; border-radius: 50%; background: var(--role-good); }
+.key .wrong::before { background: var(--role-error-fill); }
+.key .passed::before { background: var(--cp-border-strong); }
+.key .bikes::before { border-color: var(--role-good); }
+.key .others::before { border-color: var(--cp-text-muted); border-top-style: dashed; }
+.curve.grey { stroke: var(--cp-text-muted); stroke-dasharray: 6 5; }
+/* Cover */
+.scene .fill-violet { fill: var(--role-second); stroke: none; }
+.scene .line-green { stroke: var(--role-good); stroke-width: 3; }
+/* Messages */
+.letter, .quote { margin: 0; font-size: 17px; line-height: 1.45; }
+.letter { display: grid; align-items: center; min-height: 5.4em; padding: 12px 18px; border: 1px solid var(--cp-border-strong); border-radius: 10px; background: var(--cp-surface); font-size: 19px; }
+.quote { min-height: 1.45em; }
+.quote mark { background: var(--role-error-soft); color: inherit; border-radius: 4px; padding: 0 2px; }
+.trays { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.trays button { display: grid; justify-items: center; gap: 2px; padding: 10px 6px; border-bottom: 4px solid var(--tray); line-height: 1.25; }
+.trays button:enabled:hover { border-bottom-color: var(--tray); }
+.trays button:disabled { opacity: .75; }
+.trays small { font-size: 13px; font-weight: 400; color: var(--cp-text-muted); }
+.lab input[type="text"] { width: 100%; min-width: 0; min-height: 36px; padding: 6px 10px; border: 1px solid var(--cp-border); border-radius: 8px; background: var(--cp-surface); color: var(--cp-text); font: inherit; font-size: 15px; }
+.lab input[type="text"]:hover { border-color: var(--cp-border-strong); }
+.field { display: grid; gap: 4px; font-size: 14px; color: var(--cp-text-muted); }
+.options { display: grid; gap: 10px; }
+.option { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 6fr) 32px; gap: 5px 8px; align-items: center; }
+.option input:first-child { font-weight: 600; }
+.option .plain { min-height: 32px; width: 32px; padding: 0; color: var(--cp-text-muted); }
+.option .meter { grid-column: 1 / 3; height: 12px; border-radius: 4px; background: var(--track); overflow: hidden; }
+.option .meter i { display: block; height: 100%; border-radius: 4px; background: var(--tray); transition: width .2s; }
+.option .share { grid-column: 3; font-size: 13px; font-weight: 600; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.side { display: grid; gap: 10px; align-content: start; }
+.written { margin: 0; min-height: 11.5em; padding: 12px 14px; border-radius: 10px; background: var(--track); font: 14px/1.75 Consolas, "Courier New", Courier, monospace; white-space: pre-wrap; }
+.written span { padding: 2px 1px; border-radius: 4px; }
+.written span:last-child { background: var(--cp-accent-soft); color: var(--cp-accent); }
+@container (max-width: 480px) {
+  .trays button { font-size: 14px; }
+  .option { grid-template-columns: minmax(0, 1fr) 36px; }
+  .option input:nth-of-type(2) { grid-column: 1; grid-row: 2; }
+  .option .plain { grid-column: 2; grid-row: 1; }
+  .option .meter { grid-column: 1; }
+  .option .share { grid-column: 2; }
+}
+/* Page chrome, the same in all six tutorials. Solid rose means "do this"; an outline or a raised tab means "selected". */
+html { --edge: color-mix(in srgb, var(--cp-text) 13%, var(--cp-surface)); --track: color-mix(in srgb, var(--cp-text) 7%, transparent); --lift: 0 0 2px rgba(0, 0, 0, .12), 0 1px 2px rgba(0, 0, 0, .14); }
+html[data-theme] body { background-image: none; }
+:focus-visible { outline-width: 2px; outline-offset: 2px; }
+
+header { background: var(--cp-surface); border-bottom: 1px solid var(--edge); }
+header .mast { flex-wrap: nowrap; gap: 24px; min-height: 56px; padding: 0; border: 0; }
+header .brand { flex-wrap: nowrap; gap: 10px; font-size: 16px; font-weight: 600; letter-spacing: -.01em; white-space: nowrap; color: inherit; text-decoration: none; }
+header .brand:hover { color: var(--cp-accent); }
+header .brand svg { width: 34px; }
+.series { display: flex; align-self: stretch; gap: 28px; margin: 0 auto 0 16px; font-size: 15px; }
+.series a { display: flex; align-items: center; gap: 7px; padding: 2px 0 0; border-bottom: 2px solid transparent; color: var(--cp-text-muted); text-decoration: none; white-space: nowrap; }
+.series a:hover { color: var(--cp-text); border-color: var(--cp-border-strong); }
+.series a[aria-current] { color: var(--cp-text); border-color: var(--cp-accent); font-weight: 600; }
+.series b { font-weight: 600; font-variant-numeric: tabular-nums; }
+.series [aria-current] b { color: var(--cp-accent); }
+header #expand { min-width: 104px; min-height: 34px; padding: 5px 12px; border: 1px solid var(--edge); font-size: 14px; white-space: nowrap; }
+
+.cover { padding-block: 32px 36px; }
+.cover .intro { container-type: inline-size; }
+.cover .intro h1 { color: var(--cp-text); font-size: clamp(30px, 8cqi, 60px); font-weight: 600; line-height: 1.08; letter-spacing: -.028em; }
+.cover h1 span { color: inherit; }
+.cover h1 b { color: var(--cp-accent); font-weight: inherit; }
+.cover .intro .byline { margin-top: 18px; gap: 4px 28px; line-height: 1.4; }
+
+button { min-height: 36px; border-radius: 8px; border-color: color-mix(in srgb, var(--cp-text) 20%, var(--cp-surface)); }
+button:enabled:hover { border-color: var(--cp-border-strong); color: var(--cp-text); background: var(--track); }
+button[aria-pressed="true"], button[aria-pressed="true"]:enabled:hover { background: color-mix(in srgb, var(--cp-accent) 8%, var(--cp-surface)); border-color: var(--cp-accent); color: var(--cp-accent); }
+button.primary, button.primary:enabled:hover { border-color: transparent; color: var(--cp-accent-fg); background: var(--cp-accent); }
+button.primary:enabled:hover { background: var(--cp-accent-hover); }
+button.plain, button.plain:enabled:hover { border-color: transparent; background: none; }
+button.plain:enabled:hover { text-decoration: underline; text-underline-offset: 3px; }
+header button#expand, header button#expand:hover { border-color: var(--edge); text-decoration: none; }
+header button#expand:hover { background: var(--track); }
+.choice, .lab .choice { padding: 3px; gap: 2px; border: 0; border-radius: 10px; background: var(--track); }
+.choice button, .choice button:enabled:hover { border: 0; border-radius: 7px; background: none; color: var(--cp-text-muted); }
+.choice button:enabled:hover { color: var(--cp-text); }
+.choice button[aria-pressed="true"], .choice button[aria-pressed="true"]:enabled:hover { background: var(--cp-surface); color: var(--cp-accent); box-shadow: var(--lift); }
+html[data-theme="dark"] .choice { background: color-mix(in srgb, black 30%, transparent); }
+html[data-theme="dark"] .choice button[aria-pressed="true"] { background: color-mix(in srgb, var(--cp-text) 13%, var(--cp-surface)); }
+
+details, details:last-of-type { border-color: var(--edge); }
+summary { min-height: 52px; }
+summary .index { color: var(--cp-text-muted); font: 600 15px/1.3 "Segoe UI", Aptos, Calibri, sans-serif; font-variant-numeric: tabular-nums; }
+summary .topic { font-size: clamp(18px, 1.6vw, 21px); font-weight: 600; letter-spacing: -.012em; }
+summary:hover .topic, details[open] > summary .topic { color: var(--cp-text); }
+summary:hover .index, details[open] > summary .index { color: var(--cp-accent); }
+summary::after, details[open] > summary::after { content: ""; justify-self: center; align-self: center; width: 9px; height: 9px; border: solid var(--cp-text-muted); border-width: 0 1.7px 1.7px 0; transform: translateY(-2px) rotate(45deg); transition: transform .15s; }
+details[open] > summary::after { transform: translateY(2px) rotate(225deg); }
+summary:hover::after { border-color: var(--cp-accent); }
+
+.big-idea, .lesson:not(.reading) > .prose:first-child > p:first-child { border-left-width: 3px; border-radius: 0 6px 6px 0; background: color-mix(in srgb, var(--cp-accent) 5%, var(--cp-surface)); }
+.lab { border-color: var(--edge); border-radius: 12px; box-shadow: var(--lift); }
+.lab h3, .prose h3 { font-size: 18px; font-weight: 600; letter-spacing: -.01em; }
+.lab output { border-radius: 0 6px 6px 0; }
+footer { margin-top: 8px; }
+
+@media (max-width: 1340px) {
+  .series { gap: 18px; }
+  .series a:not([aria-current]) span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+@media (max-width: 720px) {
+  .cover { padding-block: 20px 24px; }
+  .cover .intro h1 { font-size: clamp(24px, 9.4cqi, 44px); }
+  summary { min-height: 48px; }
+}
+@media (max-width: 620px) {
+  header .mast { flex-wrap: wrap; gap: 0 12px; padding-top: 8px; }
+  .series { order: 3; width: 100%; height: 38px; margin: 0; gap: 14px; }
+  .series a { min-width: 24px; justify-content: center; }
+}
+@media (pointer: coarse) {
+  button, header #expand { min-height: 40px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+</style>
+</head>
+<body id="top">
+<header>
+  <div class="mast">
+    <a class="brand" href="https://chermesant.github.io/AC_Tutorials_onAI_Main/" title="All tutorials">
+      <svg viewBox="0 0 44 32" fill="none" aria-hidden="true">
+        <path d="M2.5 25.5 11.5 6.5 20.5 25.5M40.5 9a9.75 9.75 0 1 0 0 14" stroke="currentColor" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M11.5 20H15L23 16H32" stroke="currentColor" stroke-width="2.4"/>
+        <g fill="currentColor"><circle cx="11.5" cy="20" r="2.8"/><circle cx="32" cy="16" r="3.2"/></g>
+      </svg>
+      Tutorials on AI
+    </a>
+    <nav class="series" aria-label="Tutorials">
+      <a href="https://chermesant.github.io/AC_Tutorials_1_Attention/"><b>1</b> <span>Attention</span></a>
+      <a href="https://chermesant.github.io/AC_Tutorials_2_EncodersDecoders/"><b>2</b> <span>Encoders and decoders</span></a>
+      <a href="https://chermesant.github.io/AC_Tutorials_3_ThinkingModels/"><b>3</b> <span>Thinking agents</span></a>
+      <a href="https://chermesant.github.io/AC_Tutorials_4_ModelTraining/"><b>4</b> <span>Model training</span></a>
+      <a href="https://chermesant.github.io/AC_Tutorials_5_Multimodal/"><b>5</b> <span>Multimodal models</span></a>
+      <a href="#top" aria-current="page"><b>6</b> <span>Decision models</span></a>
+    </nav>
+    <button class="plain" id="expand">Expand all</button>
+  </div>
+</header>
+<main>
+<div class="cover">
+  <div class="intro">
+    <h1><span><b>6.</b> Classifiers and</span> Decision Models</h1>
+    <p class="byline row"><span class="author"><strong>Antonio Criminisi</strong><span class="subtle">VP Applied AI Science, Microsoft</span></span> <time class="subtle" datetime="2026-12-26">26 December 2026</time></p>
+    <p>Hundreds of messages reach the station’s help desk every day, and each one has to go to the right team. A classifier can learn to sort them. But what happens when the station opens a team that the classifier has never heard of?</p>
+    <p class="view-hint">No AI slop here, only the good old carbon-based one. Best viewed in full-screen.</p>
+  </div>
+  <figure class="scene">
+    <svg viewBox="0 0 540 190" role="img" aria-labelledby="coverTitle" aria-describedby="caption">
+      <title id="coverTitle">A message about a bicycle enters a model, which chooses one of several desks</title>
+      <g id="coverArt"></g>
+    </svg>
+    <figcaption>
+      <div class="choice" id="kind" role="group" aria-label="Kind of classifier"><button>Fixed classes</button><button>Flexible classes</button></div>
+      <p id="caption" aria-live="polite"></p>
+    </figcaption>
+  </figure>
+</div>
+<noscript>Enable JavaScript to run the examples and animations. All calculations run locally.</noscript>
+
+<details id="introduction">
+<summary><span class="index">00</span><span class="topic">Introduction</span><span class="subtle">Choosing from a list</span></summary>
+<div class="lesson">
+  <div class="prose">
+    <p>“I left my umbrella on the 09:05.” Who at the station should read this message? You knew straight away, and you didn’t have to write an essay about it.</p>
+    <p>In the last three tutorials, our models wrote: explanations, tool calls, even mouse clicks. Many everyday jobs need much less. We have a short list of possible answers, and we want the right one. Is this email spam? Which team should handle this complaint? Is it safe to go on?</p>
+    <p>Each possible answer is a <dfn>class</dfn>, its name is a <dfn>label</dfn>, and a model that chooses among classes is a <dfn>classifier</dfn>. A good classifier doesn’t only choose. It gives each class a probability, so we also know how sure it is.</p>
+    <p>Try the job yourself. The station has three desks: Tickets, Trains and Lost property. Sort the messages, and watch what happens when you get to the last one.</p>
+    <p>That last message is the reason for this tutorial. Sections&nbsp;1 to&nbsp;3 build conventional classifiers, whose list of classes is fixed when we train them. Section&nbsp;4 shows what it costs to change the list. From section&nbsp;5 on, we meet <dfn>decision models</dfn>: classifiers that read the list of classes together with the message, so we can write a new list whenever we like.</p>
+    <p>You sorted the messages from experience. <a href="#fixed">How does a machine learn to do it?</a></p>
+  </div>
+  <div class="lab">
+    <h3>Can you sort the station’s messages?</h3>
+    <p class="hint">Read each message and choose a desk.</p>
+    <blockquote class="letter" id="letter" aria-live="polite"></blockquote>
+    <div class="trays" id="trays" role="group" aria-label="Desks"></div>
+    <output id="sortNote"></output>
+    <div class="spread"><span class="try" id="sortCount"></span><button class="plain" id="resetSort">Start over</button></div>
+  </div>
+</div>
+</details>
+
+<details id="fixed">
+<summary><span class="index">01</span><span class="topic">Learning to sort</span><span class="subtle">Features, scores and boundaries</span></summary>
+<div class="lesson">
+  <div class="prose">
+    <p>Put a few hundred sorted messages on a big table, with similar ones close together. You could soon draw lines between the piles. A classifier does the same, with numbers.</p>
+    <p>First, we describe each message with a list of numbers, its <dfn>features</dfn>, and write them as a vector <b><i>h</i></b>. To fit on a page, our diagram uses only two: how much a message is about money, and how much it’s about time. Real models use hundreds or thousands, and learn them from data.</p>
+    <p>Each class <i>k</i> has its own weights, <b><i>w</i></b><sub><i>k</i></sub>, and one extra number <i>b</i><sub><i>k</i></sub>, the <dfn>bias</dfn>. Together they give the class a score:</p>
+    <div class="formula"><math display="block" aria-label="z k equals w k dot h plus b k"><msub><mi>z</mi><mi>k</mi></msub><mo>=</mo><msub><mi mathvariant="bold-italic">w</mi><mi>k</mi></msub><mo>·</mo><mi mathvariant="bold-italic">h</mi><mo>+</mo><msub><mi>b</mi><mi>k</mi></msub></math></div>
+    <p>The higher the score, the better the match. Just as in <a href="https://chermesant.github.io/AC_Tutorials_1_Attention/#calculation" target="_blank" rel="noopener">Attention</a>, softmax turns the scores into probabilities that add up to 100%:</p>
+    <div class="formula"><math display="block" aria-label="p k equals e to the z k, divided by the sum over j of e to the z j"><msub><mi>p</mi><mi>k</mi></msub><mo>=</mo><mfrac><msup><mi>e</mi><msub><mi>z</mi><mi>k</mi></msub></msup><mrow><munder><mo>∑</mo><mi>j</mi></munder><msup><mi>e</mi><msub><mi>z</mi><mi>j</mi></msub></msup></mrow></mfrac></math></div>
+    <p>To learn the weights, we need <dfn>labeled examples</dfn>: messages that somebody has already sorted. If the right class of an example is <i>c</i>, its loss is −ln <i>p</i><sub><i>c</i></sub>, the cross-entropy. It’s zero when the model is certain and right, and large when it’s confident and wrong. <a href="https://chermesant.github.io/AC_Tutorials_4_ModelTraining/#descent" target="_blank" rel="noopener">Gradient descent</a> then nudges the weights to make the average loss smaller.</p>
+    <p>Press <strong>Play</strong>. The colored regions show which class wins at each point, and the <dfn>decision boundaries</dfn> between them move until each pile has its own region. Then drag the question mark. Near a boundary, the probabilities are shared. Far from it, one class takes nearly everything.</p>
+    <p>Notice that every point on the page belongs to one of the three colors, even in the empty corner where we’ve never seen a message. Keep that in mind for section&nbsp;4.</p>
+    <p>Two numbers were enough here because we chose them well. <a href="#pictures">Where do features come from when the input is a picture?</a></p>
+  </div>
+  <div class="lab">
+    <h3>Draw the boundaries</h3>
+    <p class="hint">Each dot is a message that somebody has sorted. Press Play to train, then drag the question mark.</p>
+    <div><svg class="plot live anywhere" id="plane" tabindex="0" role="application" aria-label="Messages placed by how much they are about money and about time, with the region won by each class. Use the arrow keys to move the question mark."><g></g></svg></div>
+    <output id="planeNote"></output>
+    <div class="row"><button class="primary" id="stepPlane">One step</button><button class="play" id="playPlane">Play</button><button class="plain" id="resetPlane">Reset</button></div>
+  </div>
+</div>
+</details>
+
+<details id="pictures">
+<summary><span class="index">02</span><span class="topic">Classifying pictures</span><span class="subtle">Convolutional neural networks</span></summary>
+<div class="lesson">
+  <div class="prose">
+    <p>Look at a photo through a small hole in a sheet of paper, and slide the paper around. You see an edge here, a corner there. From many such glimpses, you can work out what the photo shows.</p>
+    <p>This is how a <dfn>convolutional neural network</dfn>, or CNN, looks at a picture. The hole is a <dfn>filter</dfn>, a small grid of weights. At each position, we multiply the weights by the pixels underneath and add up the results. If the sum is negative, we replace it with zero. The answers form a new picture, the <dfn>feature map</dfn>, which is bright wherever the filter found what it was looking for.</p>
+    <p>Choose a filter and drag the window. The one for upright edges lights up where dark pixels meet bright ones from left to right, and the one for level edges does the same from top to bottom.</p>
+    <p>In a real CNN, nobody designs the filters. They’re weights, learned from labeled pictures like all the others. There are many filters in each layer, and many layers. The first ones find edges, later ones find wheels and windows, and the last ones find something close to “train”. ResNet, a famous CNN, has up to 152 layers <a class="cite" href="#ref-resnet">(He et al., 2016)</a>.</p>
+    <p>At the end, we average each feature map into one number. Those averages are our features <b><i>h</i></b>, and from here on it’s section&nbsp;1 again: one row of weights for each class, then softmax. This last part of the network is called the <dfn>classification head</dfn>.</p>
+    <p>Now move the picture sideways. The feature map moves with it, but its average stays the same, so the answer doesn’t change. A CNN uses the same filter everywhere, and that’s why it can recognize a train wherever it stands.</p>
+    <p class="note">Our CNN has a single layer, with three filters that we wrote by hand, each applied to the red, green and blue parts of the picture. Its head was trained in your browser on 96 noisy copies of the four pictures. What moves off one side of the picture comes back on the other.</p>
+    <p>Filters work well for pictures. A message has no edges, though. <a href="#language">What do we use for text?</a></p>
+  </div>
+  <div class="lab">
+    <h3>Slide a filter across a picture</h3>
+    <p class="hint">Drag across the picture, or use the arrow keys, to move the window.</p>
+    <div class="spread">
+      <div class="choice" id="shots" role="group" aria-label="Picture"></div>
+      <div class="choice" id="filters" role="group" aria-label="Filter"><button>Upright edges</button><button>Level edges</button><button>Spots</button></div>
+    </div>
+    <div><svg class="plot live anywhere" id="sliding" tabindex="0" role="application" aria-label="A small picture, a filter of three by three weights, the resulting feature map, and the probability of each class"><g></g></svg></div>
+    <output id="slideNote"></output>
+    <label>Move the picture sideways: <strong id="shiftValue"></strong><input type="range" id="shift" min="0" max="15" step="1" value="0"></label>
+  </div>
+</div>
+</details>
+
+<details id="language">
+<summary><span class="index">03</span><span class="topic">Classifying text</span><span class="subtle">A small language model with its own head</span></summary>
+<div class="lesson">
+  <div class="prose">
+    <p>A new clerk joins the help desk. She already speaks the language, so nobody has to teach her what an umbrella is. All she has to learn is which desk does what.</p>
+    <p>We can give a classifier the same head start. A <dfn>small language model</dfn>, or SLM, has already learned from large amounts of text, and it’s small enough to run cheaply. BERT is a classic example. It’s an <a href="https://chermesant.github.io/AC_Tutorials_2_EncodersDecoders/" target="_blank" rel="noopener">encoder</a>, so each word looks at all the others, and it returns a vector <b><i>h</i></b> that sums up the whole message <a class="cite" href="#ref-bert">(Devlin et al., 2019)</a>.</p>
+    <p>On top, we add a new classification head: a matrix <i>W</i> with one row for each class.</p>
+    <div class="formula"><math display="block" aria-label="p equals softmax of W h"><mi mathvariant="bold-italic">p</mi><mo>=</mo><mtext>softmax</mtext><mo stretchy="false">(</mo><mi>W</mi><mspace width=".1em"/><mi mathvariant="bold-italic">h</mi><mo stretchy="false">)</mo></math></div>
+    <p>The language model comes ready-made, but the head doesn’t. It starts with random weights and means nothing until we train it on our own labeled messages, often together with the rest of the model. This is <a href="https://chermesant.github.io/AC_Tutorials_4_ModelTraining/#tuning" target="_blank" rel="noopener">fine-tuning</a>, a common way to build text classifiers since 2018. The result can be fast and accurate, but its head was made to measure for one job.</p>
+    <p>In the diagram, each row of <i>W</i> is a class. Click a row to see how its score is made: we multiply it by <b><i>h</i></b>, cell by cell, and add up the products.</p>
+    <p>Now choose the message about the bicycle. In the column for bikes, <i>W</i> is zero in every row, because no message in training mentioned one. The head can’t see that part of the message at all. It only notices “train”, so it answers “Trains”, and sounds quite sure.</p>
+    <p class="note">Our encoder is a toy: it looks up each word in a short dictionary of twelve topics and adds up the results. The numbers in a real <b><i>h</i></b> don’t have names like these. The head is real. Your browser trained it on 15 labeled messages, starting from zeros to keep the picture clean.</p>
+    <p>More and more passengers ask about bicycles, so the station opens a fourth desk. <a href="#newclass">What do we do with our classifier?</a></p>
+  </div>
+  <div class="lab">
+    <h3>One row of weights for each class</h3>
+    <div class="choice" id="letters" role="group" aria-label="Message"><button>Hat</button><button>Money</button><button>Delay</button><button>Bicycle</button></div>
+    <p class="quote" id="letterText"></p>
+    <div><svg class="plot live" id="head" tabindex="0" role="application" aria-label="The vector of the message, the matrix W with a row for each class, and the probability of each class. Use the up and down arrow keys to choose a row."><g></g></svg></div>
+    <output id="headNote"></output>
+  </div>
+</div>
+</details>
+
+<details id="newclass">
+<summary><span class="index">04</span><span class="topic">When a new class arrives</span><span class="subtle">The price of a fixed list</span></summary>
+<div class="lesson">
+  <div class="prose">
+    <p>Imagine a coin-sorting machine with slots for four kinds of coin. Drop in a new one, and it still falls into one of the four slots. The machine can’t say, “I’ve never seen this before.”</p>
+    <p>Our classifier has the same problem. Softmax shares out 100% among the classes it has, so a message about a bicycle always ends up at one of the old desks. The probability doesn’t warn us either: it tells us which of the known classes fits best, not whether any of them fits.</p>
+    <p>To add a class, we have to:</p>
+    <ol>
+      <li>add a row to <i>W</i>, filled with random numbers;</li>
+      <li>collect messages for the new class, and label them by hand;</li>
+      <li>train again, and check that the old classes still work.</li>
+    </ol>
+    <p>Move the slider to label more examples. With one or two, the new row is nearly useless. It takes a few dozen before most bicycle messages reach the right desk. Meanwhile, some messages for the old desks go astray, because the new class takes some of their space.</p>
+    <p>If the list changes once a year, that’s fine. But think of an assistant that has to pick one of the tools it was given this morning, or a shop where each customer has different options. There’s no time to retrain, and there are no examples to learn from.</p>
+    <p class="note">These messages are made-up vectors of twelve numbers, with some noise. For each point on the chart, we trained four classifiers in your browser and tested them on 400 new messages. The number of examples you’d need in practice depends on your data and model.</p>
+    <p>The problem is in the matrix. To the classifier, “Bicycles” isn’t a word. It’s just row number four. <a href="#flexible">What if the model could read the names of the classes?</a></p>
+  </div>
+  <div class="lab">
+    <h3>Teach the classifier a fourth class</h3>
+    <p class="hint">Move the slider, or drag across the chart.</p>
+    <div class="pair">
+      <div><svg class="plot live" id="rows" role="img" aria-label="The matrix W, with a row for each class"><g></g></svg></div>
+      <div><svg class="plot live anywhere" id="learning" role="img" aria-label="Share of messages sent to the right desk, against the number of labeled examples of the new class"><g></g></svg></div>
+    </div>
+    <p class="key"><span class="bikes">bicycle messages</span><span class="others">all other messages</span></p>
+    <output id="newNote"></output>
+    <label>Labeled messages about bicycles: <strong id="exampleValue"></strong><input type="range" id="examples" min="0" max="7" step="1" value="0"></label>
+  </div>
+</div>
+</details>
+
+<details id="flexible">
+<summary><span class="index">05</span><span class="topic">Classes you can write yourself</span><span class="subtle">From a fixed list to any list</span></summary>
+<div class="lesson">
+  <div class="prose">
+    <p>Tell our new clerk, “From today, there’s a Bicycles desk, for people who want to bring a bike.” She needs one sentence, not fifty examples. She understands the words.</p>
+    <p>A <dfn>decision model</dfn> works in the same way. We give it three things, all in plain text: what it should judge (the <dfn>state</dfn>), a <dfn>question</dfn>, and the possible answers, or <dfn>options</dfn>. It returns a probability for each option. The options play the part of the classes, but they’re now part of the input, not part of the weights.</p>
+    <div class="formula"><math display="block" aria-label="p k equals softmax over k of the score of state, question and option k"><msub><mi>p</mi><mi>k</mi></msub><mo>=</mo><msub><mtext>softmax</mtext><mi>k</mi></msub><mspace width=".15em"/><mtext>score</mtext><mo stretchy="false">(</mo><mtext>state</mtext><mo>,</mo><mspace width=".25em"/><mtext>question</mtext><mo>,</mo><mspace width=".25em"/><msub><mtext>option</mtext><mi>k</mi></msub><mo stretchy="false">)</mo></math></div>
+    <p>Compare this with section&nbsp;3. There, class <i>k</i> had its own row of weights. Here, a single scoring function serves every option, whatever it says and however many there are. That’s why the list can change from one question to the next.</p>
+    <p>Choose the bicycle message, then press <strong>Add an option</strong>. No labels, no training, and the message goes to the right desk. Rewrite the options, delete some, or change the question altogether. The same model answers them all.</p>
+    <p>The idea has a history. In 2019, researchers turned each label into a sentence, such as “This text is about sports”, and asked a language model whether the text supported it <a class="cite" href="#ref-zero">(Yin et al., 2019)</a>. CLIP did the same for pictures, by comparing them with captions, as we saw in <a href="https://chermesant.github.io/AC_Tutorials_5_Multimodal/#matching" target="_blank" rel="noopener">Tutorial&nbsp;5</a>. Both are examples of <dfn>zero-shot classification</dfn>, which means choosing among classes without having seen any labeled examples of them.</p>
+    <p>The name “decision model” dates from the autumn of 2026, when TypeSafe’s Jev <a class="cite" href="#ref-jev">(Almeida, 2026)</a> and then many open models offered this as a general tool: any state, several kinds of question, and a probability for every answer <a class="cite" href="#ref-hf">(Gosthipaty et al., 2026)</a>.</p>
+    <p class="note">The diagram uses the toy encoder from section&nbsp;3 for the message and for each option, then compares the two vectors. It knows about 200 words, ignores all the others, and doesn’t read the question. A real decision model reads everything, and knows the whole language.</p>
+    <p>Our toy compares two lists of topics, and that’s a crude way of reading. <a href="#inside">What does a real decision model do?</a></p>
+  </div>
+  <div class="lab">
+    <h3>Write your own classes</h3>
+    <div class="spread">
+      <div class="choice" id="notes" role="group" aria-label="Message"><button>Umbrella</button><button>Bicycle</button><button>Ice</button><button>Thanks</button></div>
+      <div class="choice" id="asks" role="group" aria-label="Question"><button>Which desk?</button><button>What mood?</button><button>Who should go?</button></div>
+    </div>
+    <label class="field">Message<input type="text" id="message" maxlength="120" autocomplete="off" spellcheck="false"></label>
+    <div class="options" id="options" role="group" aria-label="Options"></div>
+    <output id="optionNote" aria-live="polite"></output>
+    <div class="row"><button class="primary" id="addOption">Add an option</button><button class="plain" id="resetOptions">Reset</button></div>
+  </div>
+</div>
+</details>
+
+<details id="inside">
+<summary><span class="index">06</span><span class="topic">Inside a decision model</span><span class="subtle">A Transformer that reads the options too</span></summary>
+<div class="lesson">
+  <div class="prose">
+    <p>When you take a multiple-choice test, you don’t study the text once and then answer from memory. You read an option, go back to the text to look for evidence, and move on to the next option.</p>
+    <p>That going back and forth is a job for Attention, and it’s why decision models are built on Transformers. A CNN looks for the patterns it was trained on, and has nowhere to put a list of options. A small language model with its own head can read the message, but its classes are rows of numbers. A Transformer accepts any sequence of tokens, so we can place the options right next to the message:</p>
+    <div class="formula"><math display="block" aria-label="Input equals state, question, option 1 to option K"><mo stretchy="false">[</mo><mtext>state</mtext><mo>,</mo><mspace width=".3em"/><mtext>question</mtext><mo>,</mo><mspace width=".3em"/><msub><mtext>option</mtext><mn>1</mn></msub><mo>,</mo><mo>…</mo><mo>,</mo><msub><mtext>option</mtext><mi>K</mi></msub><mo stretchy="false">]</mo></math></div>
+    <p>The tokens of each option attend to those of the message and collect the evidence that matters to them. After the last layer, option <i>k</i> has a vector <b><i>h</i></b><sub><i>k</i></sub> that says how well it fits this message. One small <dfn>scoring head</dfn>, shared by all the options, turns each vector into a score, and softmax does the rest:</p>
+    <div class="formula"><math display="block" aria-label="z k equals w dot h k"><msub><mi>z</mi><mi>k</mi></msub><mo>=</mo><mi mathvariant="bold-italic">w</mi><mo>·</mo><msub><mi mathvariant="bold-italic">h</mi><mi>k</mi></msub></math></div>
+    <p>Look closely at this formula. In section&nbsp;1, the weights had the index <i>k</i> and the message vector didn’t. Now it’s the other way around. There’s one <b><i>w</i></b> for all options, so adding an option adds tokens, not weights.</p>
+    <p>Click the options to see where each of them looks. “Lost property” looks at “left” and “umbrella”. “Tickets” finds nothing of interest and spreads its Attention evenly, so it gets a low score. Then choose the bicycle message and add the fourth option.</p>
+    <p>The Transformer isn’t trained from scratch. We take a pretrained language model and fine-tune it on a wide variety of questions, each with its own list of options, using cross-entropy. Because the list keeps changing, the model can’t memorize the classes and has to learn to read them. Clef, an open model from Cloudflare, keeps the weights of a 27-billion-parameter language model frozen and trains only small additions to them, plus the part that scores the options <a class="cite" href="#ref-clef">(Cloudflare, 2026)</a>. Others start from a small encoder. GLiClass, an earlier relative, also reads the labels and the text together <a class="cite" href="#ref-gliclass">(Stepanov et al., 2025)</a>.</p>
+    <p class="note">The designs differ in their details, and not all of them are published. In the diagram, the Attention weights and scores come from our toy dictionary, not from a trained Transformer.</p>
+    <p>A language model can read a list of options too, and tell us its choice in words. <a href="#onepass">Why not simply ask it?</a></p>
+  </div>
+  <div class="lab">
+    <h3>Each option looks for its own evidence</h3>
+    <p class="hint">Click an option, or use the left and right arrow keys.</p>
+    <div class="spread">
+      <div class="choice" id="evidence" role="group" aria-label="Message"><button>Umbrella</button><button>Refund</button><button>Bicycle</button></div>
+      <button id="fourth" aria-pressed="false">Add “Bicycles”</button>
+    </div>
+    <div><svg class="plot live" id="reading" tabindex="0" role="application" aria-label="The words of the message, the options, the Attention from the selected option to each word, and the score and probability of each option"><g></g></svg></div>
+    <output id="readingNote"></output>
+  </div>
+</div>
+</details>
+
+<details id="onepass">
+<summary><span class="index">07</span><span class="topic">Choosing without writing</span><span class="subtle">One pass, three kinds of question</span></summary>
+<div class="lesson">
+  <div class="prose">
+    <p>Ask a friend “Tea or coffee?” and you want one word. You don’t want to wait while they write you a letter about it.</p>
+    <p>A decoder writes its answer token by token, and each token takes another pass through the model. The passes are short, because the model keeps its work on the tokens it has already read, but each one has to wait for the one before. And since the answer is free text, it can go wrong in ways that have nothing to do with the question: a missing bracket, or a desk that doesn’t exist.</p>
+    <p>A decision model reads the input once and stops. The scores of all the options, for all our questions, come out together. Press <strong>Play</strong> to compare them.</p>
+    <p>Three kinds of question cover most needs:</p>
+    <ul>
+      <li><strong>Choice:</strong> which of these options? We get one probability for each, and they add up to 100%.</li>
+      <li><strong>Yes or no:</strong> is this true? We get a single probability. Some tools call this type <em>noul</em>, from the Bernoulli distribution, which describes the toss of a coin.</li>
+      <li><strong>Score:</strong> how much, on an ordered scale? We number the levels from 0 and take their average, weighted by the probabilities:</li>
+    </ul>
+    <div class="formula"><math display="block" aria-label="score equals the sum over i of i times p i"><mtext>score</mtext><mo>=</mo><munder><mo>∑</mo><mi>i</mi></munder><mi>i</mi><mspace width=".15em"/><msub><mi>p</mi><mi>i</mi></msub></math></div>
+    <p>For the refund message, with 2% for “low”, 18% for “medium” and 80% for “high”, the urgency is 0 × 0.02 + 1 × 0.18 + 2 × 0.80 = 1.78. A score can fall between two levels, which tells us more than “high” would.</p>
+    <p>How much faster is this in practice? It depends on the models we compare. The makers of decision models report large gains over big language models. In an independent test on spotting harmful prompts, though, they weren’t reliably faster or more accurate than the alternatives <a class="cite" href="#ref-redhat">(Geada et al., 2026)</a>.</p>
+    <p class="note">We wrote the text and the probabilities in this diagram by hand. A real model would split the answer into slightly different tokens.</p>
+    <p>Software can act on numbers like these without a person reading them. <a href="#calibration">But can we trust them?</a></p>
+  </div>
+  <div class="lab">
+    <h3>Three answers, written or chosen</h3>
+    <div class="choice" id="cases" role="group" aria-label="Message"><button>Refund</button><button>Umbrella</button><button>Delay</button></div>
+    <p class="quote" id="caseText"></p>
+    <div class="pair">
+      <div class="side">
+        <div class="spread"><strong>Language model</strong><span class="try" id="slowPasses"></span></div>
+        <p class="written" id="written" aria-label="Tokens written so far"></p>
+      </div>
+      <div class="side">
+        <div class="spread"><strong>Decision model</strong><span class="try" id="fastPasses"></span></div>
+        <div><svg class="plot live" id="chosen" role="img" aria-label="The probabilities for the desk, the refund and the urgency"><g></g></svg></div>
+      </div>
+    </div>
+    <output id="passNote"></output>
+    <div class="row"><button class="primary" id="stepPass">One pass</button><button class="play" id="playPass">Play</button><button class="plain" id="resetPass">Reset</button></div>
+  </div>
+</div>
+</details>
+
+<details id="calibration">
+<summary><span class="index">08</span><span class="topic">Can we trust the probabilities?</span><span class="subtle">Calibration and thresholds</span></summary>
+<div class="lesson">
+  <div class="prose">
+    <p>A weather forecaster says “70% chance of rain” on a hundred different days. If it rains on about seventy of them, she’s a good forecaster, even though she was “wrong” on the other thirty.</p>
+    <p>We want the same from our model. Among all the decisions it makes with 70% confidence, about 70% should be right. A model like that is <dfn>calibrated</dfn>. Large neural networks often aren’t: they tend to be more confident than they should be <a class="cite" href="#ref-guo">(Guo et al., 2017)</a>.</p>
+    <p>The chart on the left shows this. We group decisions by their confidence, and plot how many in each group were right. A calibrated model follows the diagonal. Move the first slider to the right to make the model bolder, and its dots sink below the line: it says 95% when it’s right far less often. Its choices haven’t changed at all, only the numbers attached to them.</p>
+    <p>One way to measure this is the <dfn>Brier score</dfn> <a class="cite" href="#ref-brier">(Brier, 1950)</a>. For each option we take the difference between its probability <i>p</i><sub><i>k</i></sub> and the truth <i>y</i><sub><i>k</i></sub>, which is 1 for the right option and 0 for the others. We square the differences, add them up, and average over all decisions:</p>
+    <div class="formula"><math display="block" aria-label="Brier score equals the average of the sum over k of p k minus y k, squared"><mtext>Brier</mtext><mo>=</mo><mtext>average of</mtext><mspace width=".3em"/><munder><mo>∑</mo><mi>k</mi></munder><msup><mrow><mo stretchy="false">(</mo><msub><mi>p</mi><mi>k</mi></msub><mo>−</mo><msub><mi>y</mi><mi>k</mi></msub><mo stretchy="false">)</mo></mrow><mn>2</mn></msup></math></div>
+    <p>Lower is better, and in our diagram the score is lowest when the model is calibrated. Clef was trained to keep it low, alongside cross-entropy <a class="cite" href="#ref-clef">(Cloudflare, 2026)</a>.</p>
+    <p>Why does it matter? Because we act on these numbers. We set a <dfn>threshold</dfn>: above it, the software goes ahead, and below it, a person takes a look. Set it at 80% and compare a calibrated model with a bold one. The bold one hands over far fewer cases, and makes many more mistakes on its own.</p>
+    <p>No threshold is right for every job. Sending a message to the wrong desk costs a few minutes. Refunding the wrong person costs money. Test your model on a few hundred examples of your own, and choose the threshold that keeps the mistakes at a level you can live with.</p>
+    <p class="note">The diagram simulates 2,000 decisions among three options, so we know exactly how sure the model should be.</p>
+    <p>Calibration tells us how often the model is wrong on average. <a href="#limits">What makes it go wrong on a particular message?</a></p>
+  </div>
+  <div class="lab">
+    <h3>Decide, or ask a person?</h3>
+    <div class="pair">
+      <div><svg class="plot live" id="reliability" role="img" aria-label="Share of right decisions against confidence, with a diagonal for a calibrated model"><g></g></svg></div>
+      <div><svg class="plot live" id="outcomes" role="img" aria-label="One hundred decisions: right, wrong, or passed to a person"><g></g></svg></div>
+    </div>
+    <p class="key"><span class="right">decided, and right</span><span class="wrong">decided, but wrong</span><span class="passed">passed to a person</span></p>
+    <output id="trustNote"></output>
+    <div class="pair">
+      <label>Boldness: <strong id="boldValue"></strong><input type="range" id="bold" min="0" max="8" step="1" value="2"></label>
+      <label>Decide only above: <strong id="barValue"></strong><input type="range" id="barRange" min="35" max="99" step="1" value="80"></label>
+    </div>
+  </div>
+</div>
+</details>
+
+<details id="limits">
+<summary><span class="index">09</span><span class="topic">What can go wrong?</span><span class="subtle">Missing options, distractions, and when to use which</span></summary>
+<div class="lesson">
+  <div class="prose">
+    <p>“Would you like the soup or the salad?” If you’re allergic to both, the question is the problem, and no answer will fix it.</p>
+    <p>A decision model can’t name an option that isn’t on the list. That protects us from made-up desks, but it doesn’t make the answer right. If nothing on the list fits, softmax still shares out its 100%. Choose the message about coffee, and it goes to Tickets, only because the word “buy” sounds like buying a ticket. Then switch on <strong>None of these</strong>. It’s the cheapest improvement we can make to a list of options.</p>
+    <p>Next, go back to the umbrella and add some of the extra sentences. They’re all harmless, and none of them changes who should read the message. Yet our toy changes its mind, because it’s easily distracted. Real models read much better than our toy, but they have the same weakness. When researchers searched for natural-sounding sentences to add, they could flip 61% to 73% of the decisions that four systems had got right <a class="cite" href="#ref-jevout">(Xu et al., 2026)</a>. If the message comes from a stranger, somebody might do this on purpose, much like the <a href="https://chermesant.github.io/AC_Tutorials_5_Multimodal/#trust" target="_blank" rel="noopener">prompt injection</a> of Tutorial&nbsp;5.</p>
+    <p>A few habits help. Describe each option in a short sentence instead of a single word. Send only the text that matters. Try the options in a different order and check that the answer stays the same. And keep a set of tricky examples, to run again whenever you change the wording.</p>
+    <p>So which kind of classifier should we use? If the classes rarely change and we have plenty of labeled examples, a small model with its own head is hard to beat. In the independent test from section&nbsp;7, one with about 200 million weights came within half a percentage point of the most accurate method at detecting prompt injection, and was the fastest of all <a class="cite" href="#ref-redhat">(Geada et al., 2026)</a>. If the classes change often, or we have no examples, a decision model gets us started in minutes. And if we need an explanation, or an answer that isn’t on any list, we still need a model that writes.</p>
+    <p>It’s time to check what we’ve learned. <a href="#conclusion">Ready for five problems?</a></p>
+  </div>
+  <div class="lab">
+    <h3>Distract the model</h3>
+    <div class="spread">
+      <div class="choice" id="victims" role="group" aria-label="Message"><button>Umbrella</button><button>Coffee</button></div>
+      <button id="none" aria-pressed="false">None of these</button>
+    </div>
+    <p class="quote" id="victimText" aria-live="polite"></p>
+    <div><svg class="plot live" id="belief" role="img" aria-label="The probability of each option"><g></g></svg></div>
+    <output id="limitNote"></output>
+    <div class="row"><span class="try">Add a sentence about</span><button id="aboutFare" aria-pressed="false">the fare</button><button id="aboutDelay" aria-pressed="false">the delay</button><button id="aboutCafe" aria-pressed="false">the café</button></div>
+    <p class="note">In our toy, “None of these” gets a fixed score, so it wins when nothing else matches well. A real model reads it like any other option.</p>
+  </div>
+</div>
+</details>
+
+<details id="conclusion">
+<summary><span class="index">10</span><span class="topic">Conclusion</span><span class="subtle">From rows of weights to lists of words</span></summary>
+<div class="lesson">
+  <div class="prose">
+    <p>We started with a machine that could sort messages into three trays, and ended with one that reads the labels on the trays.</p>
+    <table>
+      <thead><tr><th scope="col"></th><th scope="col">CNN or SLM with a trained head</th><th scope="col">Decision model</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">What it reads</th><td>The picture or the message</td><td>The message, the question and the options</td></tr>
+        <tr><th scope="row">Where the classes live</th><td>In the rows of <i>W</i></td><td>In the input, as words</td></tr>
+        <tr><th scope="row">To add a class</th><td>Label examples and train again</td><td>Write one more option</td></tr>
+        <tr><th scope="row">Best when</th><td>Classes are stable and examples plentiful</td><td>Classes change, or there are no examples</td></tr>
+      </tbody>
+    </table>
+    <p><strong>What we learned.</strong></p>
+    <ul>
+      <li><strong><em>A classifier is features plus a head.</em></strong> Filters or a language model make the features, and one row of weights for each class turns them into scores (sections&nbsp;<a href="#fixed">1</a>, <a href="#pictures">2</a> and&nbsp;<a href="#language">3</a>).</li>
+      <li><strong><em>A fixed list always gives an answer.</em></strong> A message that fits no class still lands in one, sometimes with high confidence (<a href="#newclass">section&nbsp;4</a>).</li>
+      <li><strong><em>Classes can be part of the input.</em></strong> A Transformer reads the options next to the message, and one shared head scores them all (sections&nbsp;<a href="#flexible">5</a> and&nbsp;<a href="#inside">6</a>).</li>
+      <li><strong><em>Choosing takes one pass.</em></strong> We get probabilities instead of text, for several questions at once (<a href="#onepass">section&nbsp;7</a>).</li>
+      <li><strong><em>Probabilities are only useful if they’re honest.</em></strong> Check the calibration, set a threshold, and offer “none of these” (sections&nbsp;<a href="#calibration">8</a> and&nbsp;<a href="#limits">9</a>).</li>
+    </ul>
+    <p>Decision models don’t replace the language models of the earlier tutorials. They work next to them: one makes the quick choices, and the other thinks and writes when it’s worth the wait.</p>
+    <p>And the umbrella? It’s waiting for us at Lost property.</p>
+  </div>
+  <div class="lab">
+    <div class="spread"><strong id="progress"></strong><button class="plain" id="restart">Start over</button></div>
+    <h3 id="problem" tabindex="-1"></h3>
+    <div id="answers"></div>
+    <output id="feedback"></output>
+    <div class="row"><button class="primary" id="advance"></button></div>
+  </div>
+</div>
+</details>
+
+<details id="references">
+<summary><span class="index">11</span><span class="topic">References</span><span class="subtle">Original papers and further reading</span></summary>
+<div class="lesson">
+  <div class="prose">
+    <ol class="refs">
+      <li id="ref-resnet">He, K., Zhang, X., Ren, S. and Sun, J. (2016). <cite>Deep residual learning for image recognition.</cite> CVPR. <a href="https://arxiv.org/abs/1512.03385" target="_blank" rel="noopener">arXiv:1512.03385</a><span class="note">Introduces ResNet, a CNN with up to 152 layers.</span></li>
+      <li id="ref-bert">Devlin, J., Chang, M.-W., Lee, K. and Toutanova, K. (2019). <cite>BERT: Pre-training of deep bidirectional transformers for language understanding.</cite> NAACL. <a href="https://arxiv.org/abs/1810.04805" target="_blank" rel="noopener">arXiv:1810.04805</a><span class="note">A pretrained encoder that becomes a classifier by adding one layer and fine-tuning. First published in 2018.</span></li>
+      <li id="ref-zero">Yin, W., Hay, J. and Roth, D. (2019). <cite>Benchmarking zero-shot text classification: Datasets, evaluation and entailment approach.</cite> EMNLP. <a href="https://arxiv.org/abs/1909.00161" target="_blank" rel="noopener">arXiv:1909.00161</a><span class="note">Turns each label into a sentence, and asks whether the text supports it.</span></li>
+      <li id="ref-gliclass">Stepanov, I., Shtopko, M., Vodianytskyi, D., et al. (2025). <cite>GLiClass: Generalist lightweight model for sequence classification tasks.</cite> <a href="https://arxiv.org/abs/2508.07662" target="_blank" rel="noopener">arXiv:2508.07662</a><span class="note">Reads all the labels and the text together, in a single pass.</span></li>
+      <li id="ref-jev">Almeida, D. (2026). <cite>Introducing System One Models &amp; Jev.</cite> TypeSafe AI. <a href="https://typesafe.ai/blog/introducing-system-one-models-and-jev" target="_blank" rel="noopener">typesafe.ai</a><span class="note">The announcement of Jev. Its results come from the makers.</span></li>
+      <li id="ref-clef">Cloudflare (2026). <cite>Introducing Clef: Our open-source decision models, and new RL fine-tuning platform.</cite> <a href="https://blog.cloudflare.com/clef-decision-models/" target="_blank" rel="noopener">blog.cloudflare.com</a><span class="note">Describes how an open decision model is built on a language model and trained. Its results come from the makers.</span></li>
+      <li id="ref-hf">Gosthipaty, A. R., Debut, L., Cuenca, P. and Aarsen, T. (2026). <cite>Decision models in Hugging Face.</cite> Hugging Face. <a href="https://huggingface.co/blog/decision" target="_blank" rel="noopener">huggingface.co</a><span class="note">A practical introduction, with code for choice, score and yes-or-no questions.</span></li>
+      <li id="ref-guo">Guo, C., Pleiss, G., Sun, Y. and Weinberger, K. Q. (2017). <cite>On calibration of modern neural networks.</cite> ICML. <a href="https://arxiv.org/abs/1706.04599" target="_blank" rel="noopener">arXiv:1706.04599</a><span class="note">Shows that modern networks are often overconfident, and how to correct them with a single number.</span></li>
+      <li id="ref-brier">Brier, G. W. (1950). <cite>Verification of forecasts expressed in terms of probability.</cite> Monthly Weather Review, 78(1), 1–3.<span class="note">A score for weather forecasts that is now used for all kinds of predictions.</span></li>
+      <li id="ref-redhat">Geada, R., Misiura, M. and Cyril, S. (2026). <cite>Benchmarking AI decision models against traditional guardrails.</cite> Red Hat Developer. <a href="https://developers.redhat.com/articles/2026/10/02/benchmarking-ai-decision-models-against-traditional-guardrails" target="_blank" rel="noopener">developers.redhat.com</a><span class="note">Compares decision models with small trained classifiers and with large language models on two safety tasks.</span></li>
+      <li id="ref-jevout">Xu, Z., Song, Z., Zhang, C., et al. (2026). <cite>JevOut: Natural context can flip decision models.</cite> <a href="https://arxiv.org/abs/2609.30243" target="_blank" rel="noopener">arXiv:2609.30243</a><span class="note">Searches for harmless sentences that change a model’s decision, with up to 64 attempts for each one.</span></li>
+    </ol>
+  </div>
+</div>
+</details>
+</main>
+<footer class="subtle"><a href="#top">Top</a></footer>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+/* Colors a note: good, bad or neither. */
+const mood = (id, kind = '') => { $(id).className = kind; };
+const sum = list => list.reduce((a, b) => a + b, 0);
+const mean = list => sum(list) / list.length;
+const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
+const sigmoid = z => 1 / (1 + Math.exp(-z));
+function softmax(scores) {
+  const top = Math.max(...scores), raised = scores.map(z => Math.exp(z - top)), total = sum(raised);
+  return raised.map(v => v / total);
+}
+
+/* Numbers as text. */
+const num = (n, places = 2) => String(Number(n.toFixed(places)) || 0).replace('-', '−');
+const signed = (n, places = 2) => (Number(n.toFixed(places)) > 0 ? '+' : '') + num(n, places);
+const inBrackets = (n, places = 2) => n < 0 ? `(${num(n, places)})` : num(n, places);
+const percent = (p, places = 0) => `${(100 * p).toFixed(places)}%`;
+const pad = n => String(n).padStart(2, '0');
+function clock(minutes) {
+  const seconds = Math.round(minutes * 60), s = seconds % 60;
+  return `${pad(Math.floor(seconds / 3600))}:${pad(Math.floor(seconds / 60) % 60)}${s ? `:${pad(s)}` : ''}`;
+}
+
+/* Pieces of SVG. */
+const V = name => `<tspan class="v">${name}</tspan>`;
+const path = (d, look, more = '') => `<path class="${look}" d="${d}" ${more}/>`;
+const dot = (x, y, r, look) => `<circle class="${look}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}"/>`;
+const text = (x, y, words, look = '', anchor = 'middle') =>
+  `<text class="${look}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="${anchor}">${words}</text>`;
+const trace = points => points.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`).join('');
+const sample = (from, to, count, point) => Array.from({length: count + 1}, (_, i) => point(from + (to - from) * i / count));
+function arrow(x1, y1, x2, y2, look, size = 7) {
+  const angle = Math.atan2(y2 - y1, x2 - x1);
+  const wing = turn => `${(x2 - size * Math.cos(angle + turn)).toFixed(1)} ${(y2 - size * Math.sin(angle + turn)).toFixed(1)}`;
+  return path(`M${x1.toFixed(1)} ${y1.toFixed(1)}L${x2.toFixed(1)} ${y2.toFixed(1)}M${wing(.5)}L${x2.toFixed(1)} ${y2.toFixed(1)}L${wing(-.5)}`, look);
+}
+
+/* Draws an SVG at its real size in pixels, so the text stays readable at every width.
+   Small changes in width, such as a scrollbar appearing, only scale the drawing. */
+function figure(id, draw) {
+  const svg = $(id);
+  let width = 0;
+  function paint() {
+    if (!width) return;
+    const {height, art} = draw(width);
+    svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+    svg.querySelector('g').innerHTML = art;
+  }
+  new ResizeObserver(([entry]) => {
+    const next = Math.round(entry.contentRect.width);
+    if (!next || Math.abs(next - width) < 17) return;
+    width = next;
+    paint();
+  }).observe(svg.parentElement);
+  return paint;
+}
+
+/* Follows the pointer across an SVG. On a touch screen, a tap or a sideways swipe counts; a vertical swipe still scrolls. */
+function drag(id, move, grab = () => true) {
+  const svg = $(id);
+  let active = false;
+  const at = event => {
+    const box = svg.getBoundingClientRect(), view = svg.viewBox.baseVal;
+    return [(event.clientX - box.left) * view.width / box.width, (event.clientY - box.top) * view.height / box.height];
+  };
+  svg.addEventListener('pointerdown', event => {
+    if (event.button || !event.isPrimary || !grab(event)) return;
+    active = true;
+    svg.setPointerCapture(event.pointerId);
+    svg.classList.add('dragging');
+    if (event.pointerType !== 'touch') move(...at(event));
+  });
+  svg.addEventListener('pointermove', event => active && move(...at(event)));
+  for (const type of ['pointerup', 'pointercancel']) svg.addEventListener(type, event => {
+    if (active && type === 'pointerup') move(...at(event));
+    active = false;
+    svg.classList.remove('dragging');
+  });
+}
+
+/* Runs step(0…1), slowing down toward the end. Returns a function that cancels it. */
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+function tween(duration, step, done = () => {}) {
+  if (!duration || calm.matches || document.hidden) {
+    step(1);
+    done();
+    return () => {};
+  }
+  let frame, start;
+  const tick = now => {
+    start ??= now;
+    const t = Math.min(1, (now - start) / duration);
+    step(1 - (1 - t) ** 3);
+    if (t < 1) frame = requestAnimationFrame(tick);
+    else done();
+  };
+  frame = requestAnimationFrame(tick);
+  return () => cancelAnimationFrame(frame);
+}
+
+/* Repeats a step until it's finished. Closing the section or leaving the page stops it. */
+function player(id, {step, finished, rewind = () => {}, delay}) {
+  const button = $(id), chapter = button.closest('details'), lab = button.closest('.lab');
+  const plays = button.classList.contains('play');
+  let timer = 0;
+  function stop() {
+    clearTimeout(timer);
+    timer = 0;
+    lab.removeAttribute('aria-busy');
+    if (plays) button.textContent = 'Play';
+  }
+  function tick() {
+    step();
+    if (finished()) stop();
+    else timer = setTimeout(tick, typeof delay === 'function' ? delay() : delay);
+  }
+  function play() {
+    stop();
+    if (finished()) rewind();
+    lab.setAttribute('aria-busy', 'true');
+    if (plays) button.textContent = 'Pause';
+    tick();
+  }
+  chapter.addEventListener('toggle', () => chapter.open || stop());
+  document.addEventListener('visibilitychange', () => document.hidden && stop());
+  return {play, stop, get running() { return timer !== 0; }};
+}
+
+/* A row of buttons where one is chosen. */
+function group(id, select, first = 0) {
+  const buttons = [...$(id).querySelectorAll('button')];
+  function choose(index, quiet = false) {
+    buttons.forEach((button, i) => button.setAttribute('aria-pressed', String(i === index)));
+    if (!quiet) select(index);
+  }
+  buttons.forEach((button, i) => button.onclick = () => choose(i));
+  choose(first);
+  return choose;
+}
+
+/* Sections: all closed at first, unless the address names one. */
+const chapters = [...document.querySelectorAll('main > details')];
+function sync() {
+  $('expand').textContent = chapters.every(chapter => chapter.open) ? 'Collapse all' : 'Expand all';
+}
+$('expand').onclick = () => {
+  const open = !chapters.every(chapter => chapter.open);
+  chapters.forEach(chapter => chapter.open = open);
+  sync();
+};
+chapters.forEach(chapter => chapter.addEventListener('toggle', sync));
+function reveal(hash) {
+  const target = $(hash.slice(1)), chapter = target?.closest('details');
+  if (chapter) chapter.open = true;
+  return target;
+}
+document.addEventListener('click', event => {
+  const link = event.target.closest('a[href^="#"]');
+  if (link) reveal(link.hash);
+});
+function jump() {
+  if (location.hash) reveal(location.hash)?.scrollIntoView();
+}
+window.addEventListener('hashchange', jump);
+window.addEventListener('pageshow', () => {
+  chapters.forEach(chapter => chapter.open = false);
+  sync();
+  jump();
+});
+
+/* More helpers for this tutorial. */
+const whole = n => n.toLocaleString('en-US');
+function dice(seed) {
+  return () => {
+    seed = seed + 0x6D2B79F5 | 0;
+    let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+const bell = random => Math.sqrt(-2 * Math.log(1 - random())) * Math.cos(2 * Math.PI * random());
+function mix(list, random) {
+  const next = [...list];
+  for (let i = next.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1));
+    [next[i], next[j]] = [next[j], next[i]];
+  }
+  return next;
+}
+function remember(make) {
+  const known = new Map();
+  return (...key) => {
+    const name = key.join();
+    if (!known.has(name)) known.set(name, make(...key));
+    return known.get(name);
+  };
+}
+const box = (x, y, w, h, look, more = '') =>
+  `<rect class="${look}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${Math.max(0, w).toFixed(1)}" height="${Math.max(0, h).toFixed(1)}" ${more}/>`;
+const image = (href, x, y, w, h, look = 'pixels') =>
+  `<image class="${look}" href="${href}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" preserveAspectRatio="none"/>`;
+/* Arrow keys, and Space or Enter if the drawing can be pressed. */
+function keys(id, move, press) {
+  $(id).addEventListener('keydown', event => {
+    const step = {ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1]}[event.key];
+    if (step) move(...step);
+    else if (press && (event.key === ' ' || event.key === 'Enter')) press();
+    else return;
+    event.preventDefault();
+  });
+}
+
+/* Pictures. Their colors are data, so they stay the same in the light and dark themes. */
+function canvas(w, h, draw) {
+  const sheet = document.createElement('canvas');
+  sheet.width = w;
+  sheet.height = h;
+  const ctx = sheet.getContext('2d', {willReadFrequently: true});
+  draw(ctx);
+  return sheet;
+}
+/* Turns red, green and blue values into an image. */
+const develop = (w, h, value) => canvas(w, h, ctx => {
+  const sheet = ctx.createImageData(w, h);
+  for (let i = 0; i < w * h; i++) {
+    const rgb = value(i % w, Math.floor(i / w));
+    for (let c = 0; c < 3; c++) sheet.data[4 * i + c] = rgb[c];
+    sheet.data[4 * i + 3] = 255;
+  }
+  ctx.putImageData(sheet, 0, 0);
+}).toDataURL();
+
+/* Four small pictures, 16 × 16 pixels each. */
+const TINY = 16;
+const tiny = [
+  {name: 'a flooded road', tint: 'blue', paint: p => {
+    p('#c3cfd8', 0, 0, 16, 7); p('#7ba35c', 0, 7, 16, 9); p('#3f7fae', 0, 9, 16, 5); p('#8cc0dd', 2, 10, 4, 1); p('#8cc0dd', 6, 12, 5, 1);
+    p('#70747a', 11, 6, 1, 7); p('#cf2f36', 11, 1, 1, 1); p('#cf2f36', 10, 2, 3, 2); p('#cf2f36', 9, 4, 5, 2); p('#fffdf4', 11, 3, 1, 2);
+  }},
+  {name: 'a train', tint: 'violet', paint: p => {
+    p('#e9dcc4', 0, 0, 16, 11); p('#8a8178', 0, 11, 16, 5); p('#4a4540', 0, 13, 16, 1); p('#6b3f86', 1, 3, 13, 9); p('#8d5cab', 1, 3, 13, 1);
+    for (const x of [2, 5, 8]) p('#f7e9a8', x, 5, 2, 3);
+    p('#cfe6f2', 11, 5, 3, 3); p('#f3f1ea', 1, 9, 13, 1); p('#26231f', 3, 12, 2, 1); p('#26231f', 10, 12, 2, 1);
+  }},
+  {name: 'a house', tint: 'amber', paint: p => {
+    p('#f4e3cf', 0, 0, 16, 16); p('#6d9a4c', 0, 13, 16, 3); p('#e2a850', 3, 7, 10, 7);
+    for (let i = 0; i < 5; i++) p('#96392f', 7 - i, 2 + i, 2 + 2 * i, 1);
+    p('#96392f', 2, 7, 12, 1); p('#5a3b28', 7, 10, 2, 4); p('#6fa8c9', 4, 9, 2, 2); p('#6fa8c9', 10, 9, 2, 2);
+  }},
+  {name: 'a sunny day', tint: 'green', paint: p => {
+    p('#58b0ec', 0, 0, 16, 16); p('#ffd23f', 10, 1, 4, 6); p('#ffd23f', 9, 2, 6, 4); p('#ffffff', 1, 4, 5, 1); p('#ffffff', 2, 3, 3, 1);
+    p('#5fa84a', 0, 11, 16, 5); p('#5fa84a', 1, 10, 7, 1); p('#7cc55f', 9, 12, 7, 4); p('#f3f1ea', 4, 13, 1, 1); p('#f0798c', 6, 14, 1, 1); p('#f3f1ea', 12, 14, 1, 1);
+  }}
+].map(card => {
+  const sheet = canvas(TINY, TINY, ctx => card.paint((color, ...where) => { ctx.fillStyle = color; ctx.fillRect(...where); }));
+  const data = sheet.getContext('2d').getImageData(0, 0, TINY, TINY).data;
+  return {...card, url: sheet.toDataURL(), values: Array.from({length: 3 * TINY * TINY}, (_, i) => data[4 * Math.floor(i / 3) + i % 3] / 127.5 - 1)};
+});
+
+/* The help desk. Each desk keeps its color. */
+const TINTS = ['blue', 'amber', 'violet', 'green', 'rose', 'grey'];
+const PAINTS = {blue: 'var(--role-fact)', amber: 'var(--role-error-fill)', violet: 'var(--role-second)', green: 'var(--role-good)', rose: 'var(--cp-accent)', grey: 'var(--cp-border-strong)'};
+const DESKS = [
+  {name: 'Tickets', about: 'prices, payments and refunds'},
+  {name: 'Trains', about: 'delays, platforms and timetables'},
+  {name: 'Lost property', about: 'things left behind on trains'},
+  {name: 'Bicycles', about: 'taking a bike on a train'}
+];
+const escaped = words => words.replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'})[c]);
+const best = list => list.indexOf(Math.max(...list));
+
+/* A softmax classifier, trained by gradient descent. The last weight in each row is the bias. */
+const scores = (W, h) => W.map(row => h.reduce((total, v, i) => total + v * row[i], row[h.length]));
+function descend(W, inputs, answers, rate, decay = 0, bias = true) {
+  const slope = W.map(row => row.map(() => 0));
+  let loss = 0;
+  inputs.forEach((h, n) => {
+    const p = softmax(scores(W, h));
+    loss -= Math.log(p[answers[n]]);
+    p.forEach((v, k) => {
+      const miss = v - (k === answers[n]);
+      h.forEach((x, i) => slope[k][i] += miss * x);
+      if (bias) slope[k][h.length] += miss;
+    });
+  });
+  W.forEach((row, k) => row.forEach((w, i) => row[i] = w - rate * (slope[k][i] / inputs.length + decay * w)));
+  return loss / inputs.length;
+}
+
+/* A toy encoder: a dictionary that gives each word one or two topics. It stands in for a language model. */
+const TOPICS = ['money', 'time', 'trains', 'lost', 'things', 'bikes', 'food', 'mess', 'health', 'repairs', 'happy', 'angry'];
+const LEXICON = new Map();
+function learn(topic, words, weight = 1) {
+  for (const word of words.split(' ')) {
+    if (!LEXICON.has(word)) LEXICON.set(word, Array(TOPICS.length).fill(0));
+    LEXICON.get(word)[TOPICS.indexOf(topic)] += weight;
+  }
+}
+learn('money', 'ticket price fare refund pay paid payment money cost card cheap cheaper expensive charge discount cash coin receipt');
+learn('money', 'buy bought sell sold', .5);
+learn('time', 'late delay when time hour minute leave arrive departure timetable today tomorrow early soon wait schedule morning evening tonight clock');
+learn('time', 'cancel cancelled canceled', .7);
+learn('trains', 'train platform carriage coach seat service line track journey travel connection');
+learn('trains', 'cancel cancelled canceled guard station', .7);
+learn('lost', 'lost forgot forgotten found missing lose behind');
+learn('lost', 'left', .9);
+learn('things', 'umbrella bag coat hat phone wallet key scarf laptop glove suitcase backpack book property thing item belonging glasses jacket');
+learn('bikes', 'bicycle bike cycle cyclist cycling wheel helmet scooter', 1.5);
+learn('food', 'coffee tea café cafe sandwich lunch snack breakfast dinner eat drink hungry menu food cake');
+learn('mess', 'ice icy slippery spill dirty clean cleaner litter rubbish trash wet mud sweep smell floor');
+learn('mess', 'slip slipping', .6);
+learn('health', 'hurt ill sick fell injured pain doctor nurse ambulance bleeding faint medicine aid');
+learn('health', 'slip slipping', .5);
+learn('repairs', 'broken repair fix engineer door machine stuck light lift elevator escalator heating leak');
+learn('happy', 'thank great kind lovely wonderful excellent happy helpful friendly good love perfect pleased grateful nice best praise');
+learn('angry', 'angry terrible awful rude unacceptable bad complaint complain worst annoyed furious disappointed unhappy horrible ridiculous');
+const CLOCK = TOPICS.map(topic => topic === 'time' || topic === 'trains' ? .5 : 0);
+function meaning(word) {
+  word = word.toLowerCase();
+  if (/^\d{1,2}:\d{2}$/.test(word)) return CLOCK;
+  for (const ending of ['', 's', 'es', 'ed', 'd', 'ing']) {
+    if (word.endsWith(ending) && LEXICON.has(word.slice(0, word.length - ending.length))) return LEXICON.get(word.slice(0, word.length - ending.length));
+  }
+  return null;
+}
+const wordsOf = message => message.match(/\d{1,2}:\d{2}|\p{L}+/gu) || [];
+const encode = message => wordsOf(message).reduce((total, word) => meaning(word)?.map((v, i) => v + total[i]) ?? total, Array(TOPICS.length).fill(0));
+const inner = (a, b) => a.reduce((total, v, i) => total + v * b[i], 0);
+const size = a => Math.sqrt(inner(a, a));
+const alike = (a, b) => inner(a, b) / (size(a) * size(b) || 1);
+const unit = a => a.map(v => v / (size(a) || 1));
+/* The one scoring function that serves every option. */
+const fit = (message, option) => 6 * alike(encode(message), encode(`${option.name} ${option.about}`));
+
+/* Horizontal bars with a name on the left and a percentage on the right. */
+function bars(list, x, y, w, {gap = 27, room = 112, tall = 14} = {}) {
+  return list.map(({name, p, tint}, i) => {
+    const top = y + i * gap, wide = w - room - 46;
+    return text(x + room - 10, top + tall / 2 + 5, escaped(name), 'label dark', 'end') + box(x + room, top, wide, tall, 'track', 'rx="4"')
+      + box(x + room, top, Math.max(wide * p, 2), tall, `bar ${tint}`, 'rx="4"') + text(x + w, top + tall / 2 + 5, percent(p), 'label dark strong', 'end');
+  }).join('');
+}
+
+/* Cover: the classes sit in the model, or in its input. */
+{
+  const wheel = (x, y) => `<circle class="line-green" cx="${x}" cy="${y}" r="13"/>`;
+  const letter = `<rect class="panel" x="6" y="14" width="136" height="84" rx="10"/>${wheel(50, 66)}${wheel(96, 66)}<path class="line-green" d="M50 66L63 42H86L96 66M63 42L74 66H50M86 42L74 66M83 34H92M57 38H69"/>`;
+  const names = ['Tickets', 'Trains', 'Lost property', 'Bicycles'];
+  const stripes = (x, y, w, count) => Array.from({length: count}, (_, i) => `<rect class="fill-${TINTS[i]}" x="${x}" y="${y + 17 * i}" width="${w}" height="11" rx="3"/>`).join('');
+  group('kind', flexible => {
+    const count = flexible ? 4 : 3, winner = flexible ? 3 : 1, top = flexible ? 16 : 32;
+    const parts = names.slice(0, count).map((name, i) => {
+      const y = top + 34 * i, on = i === winner;
+      return `${on ? `<rect class="soft-rose" x="322" y="${y - 2}" width="212" height="31" rx="7"/>` : ''}<rect class="fill-${TINTS[i]}" x="332" y="${y + 6}" width="15" height="15" rx="4"/><text x="358" y="${y + 20}" style="text-anchor:start">${name}</text>`;
+    }).join('');
+    $('coverArt').innerHTML = `${letter}${flexible ? stripes(26, 106, 96, 3).replace(/height="11"/g, 'height="9"').replace(/y="(\d+)"/g, (_, y) => `y="${106 + (y - 106) * .76}"`) + `<rect class="fill-green" x="26" y="${106 + 51 * .76}" width="96" height="9" rx="3"/>` : ''}
+      <path class="flow" d="M154 82H180M174 76L180 82L174 88"/><rect class="soft-rose" x="190" y="34" width="92" height="98" rx="12"/><text x="236" y="${flexible ? 90 : 62}">Model</text>${flexible ? '' : stripes(206, 74, 60, 3)}
+      <path class="flow" d="M288 82H312M306 76L312 82L306 88"/>${parts}
+      <text x="74" y="181">${flexible ? 'Message + classes' : 'Message'}</text><text x="428" y="181">Answer</text>`;
+    $('caption').textContent = flexible
+      ? 'The list of classes is part of the input. We add “Bicycles”, and the message about a bike goes there straight away.'
+      : 'The three classes are built into the model. A message about a bike belongs to none of them, but it has to go somewhere.';
+  });
+}
+
+/* 00. Sorting by hand. */
+{
+  const post = [
+    ['I paid twice for my ticket. Can I have my money back?', 0, 'It’s about a payment.'],
+    ['Which platform does the 09:35 leave from?', 1, 'It’s about a train, although it doesn’t use the word.'],
+    ['I think I left my scarf in the waiting room.', 2, 'Something was left behind.'],
+    ['Is there a cheaper fare for children?', 0, 'It’s about a price.'],
+    ['Will I get there in time for my interview at eleven?', 1, 'It’s about arriving on time.'],
+    ['Can I bring my bicycle on board?', -1, '']
+  ];
+  let at = 0, right = 0, piles = [0, 0, 0], waiting = false;
+  function show(note = 'Choose the desk that should read this message.', look = '') {
+    const over = at >= post.length;
+    $('letter').textContent = `“${post[Math.min(at, post.length - 1)][0]}”`;
+    $('sortCount').textContent = over ? 'All sorted' : `Message ${at + 1} of ${post.length}`;
+    $('sortNote').innerHTML = note;
+    mood('sortNote', look);
+    [...$('trays').children].forEach((button, i) => {
+      button.disabled = over;
+      button.querySelector('small').textContent = piles[i] === 1 ? '1 message' : `${piles[i]} messages`;
+    });
+  }
+  function put(desk) {
+    const [, key, reason] = post[at], last = key < 0;
+    piles[desk]++;
+    right += desk === key;
+    at++;
+    if (last) show(`You put it in <strong>${DESKS[desk].name}</strong>, but it doesn’t really belong there, or in the other two. You had to choose, because the list has only three classes. (You got ${right} of the other five right.)`, 'bad');
+    else show(desk === key ? `<strong>Right.</strong> ${reason}` : `That one was for <strong>${DESKS[key].name}</strong>. ${reason}`, desk === key ? 'good' : 'bad');
+  }
+  $('trays').replaceChildren(...DESKS.slice(0, 3).map((desk, i) => {
+    const button = document.createElement('button');
+    button.style.setProperty('--tray', PAINTS[TINTS[i]]);
+    button.innerHTML = `${desk.name}<small></small>`;
+    button.onclick = () => put(i);
+    return button;
+  }));
+  $('resetSort').onclick = () => { at = right = 0; piles = [0, 0, 0]; show(); };
+  show();
+}
+
+/* 01. Boundaries between three classes. */
+{
+  const random = dice(12), centers = [[.76, .26], [.24, .77], [.22, .22]], inputs = [], answers = [];
+  centers.forEach((c, k) => {
+    for (let i = 0; i < 22; i++) {
+      inputs.push(c.map(v => clamp(v + .095 * bell(random), .03, .97)));
+      answers.push(k);
+    }
+  });
+  const longest = 60, centered = h => h.map(v => 4 * (v - .5)), ready = inputs.map(centered);
+  let W, steps, loss, probe = [.6, .72], frame = {};
+  const guess = h => softmax(scores(W, centered(h)));
+  function rewind() {
+    W = [[.35, .3, 0], [-.25, .1, .1], [.1, -.45, 0]];
+    steps = 0;
+    loss = -mean(ready.map((h, n) => Math.log(softmax(scores(W, h))[answers[n]])));
+  }
+  const paint = figure('plane', W => {
+    const wide = W >= 500, P = wide ? Math.min(330, W * .56) : Math.min(W - 26, 290), left = 26, x = v => left + v * P, y = v => P - v * P;
+    frame = {left, P};
+    const cells = 33, k = P / cells;
+    let art = '<g opacity=".2">';
+    for (let j = 0; j < cells; j++) for (let i = 0; i < cells; i++) art += box(left + i * k, j * k, k + .5, k + .5, `region ${TINTS[best(guess([(i + .5) / cells, 1 - (j + .5) / cells]))]}`);
+    art += '</g>' + box(left, 0, P, P, 'framed');
+    inputs.forEach((h, n) => art += dot(x(h[0]), y(h[1]), 4.2, `word ${TINTS[answers[n]]}`));
+    centers.forEach(([a, b], n) => art += text(x(a), y(b) + [54, -46, -54][n] * P / 300 + 5, DESKS[n].name, 'label dark strong halo'));
+    art += text(left + P / 2, P + 18, 'about money →', 'tick') + `<g transform="translate(14 ${P / 2}) rotate(-90)">${text(0, 0, 'about time →', 'tick')}</g>`;
+    art += dot(x(probe[0]), y(probe[1]), 12, 'probe') + text(x(probe[0]), y(probe[1]) + 5, '?', 'on-probe');
+    const list = guess(probe).map((p, i) => ({name: DESKS[i].name, p, tint: TINTS[i]}));
+    if (wide) art += text(left + P + 24, 34, 'The question mark belongs to', 'label', 'start') + bars(list, left + P + 24, 52, W - left - P - 24, {gap: 34, room: 104});
+    else art += bars(list, 0, P + 36, W, {gap: 25, room: 104});
+    return {height: wide ? P + 24 : P + 112, art};
+  });
+  function show() {
+    const right = inputs.filter((h, n) => best(guess(h)) === answers[n]).length, p = guess(probe), k = best(p);
+    const corner = probe[0] > .55 && probe[1] > .55 && steps >= 20;
+    $('planeNote').innerHTML = `Step ${steps}. <strong>${right} of ${inputs.length}</strong> messages are on the right side, and the average loss is ${num(loss)}. ` +
+      (corner ? `The question mark is far from all the examples, but the model still says ${DESKS[k].name}, ${percent(p[k])}.` : `The question mark goes to ${DESKS[k].name}, ${percent(p[k])}.`);
+    $('stepPlane').disabled = steps >= longest;
+    paint();
+  }
+  function step() {
+    descend(W, ready, answers, .5);
+    steps++;
+    loss = -mean(ready.map((h, n) => Math.log(softmax(scores(W, h))[answers[n]])));
+    show();
+  }
+  const run = player('playPlane', {step, finished: () => steps >= longest, rewind: () => { rewind(); show(); }, delay: 110});
+  $('stepPlane').onclick = () => { run.stop(); step(); };
+  $('playPlane').onclick = () => run.running ? run.stop() : run.play();
+  $('resetPlane').onclick = () => { run.stop(); rewind(); probe = [.6, .72]; show(); };
+  const place = (a, b) => { probe = [clamp(a, .04, .96), clamp(b, .04, .96)]; show(); };
+  drag('plane', (x, y) => y < frame.P + 12 && x < frame.left + frame.P + 12 && place((x - frame.left) / frame.P, 1 - y / frame.P));
+  keys('plane', (dx, dy) => place(probe[0] + .04 * dx, probe[1] - .04 * dy));
+  rewind();
+  show();
+}
+
+/* 02. A filter that slides across a picture. */
+{
+  const names = ['Road', 'Train', 'House', 'Sun'], kernels = [
+    {of: 'upright edges', w: [-1, 0, 1, -1, 0, 1, -1, 0, 1]},
+    {of: 'level edges', w: [-1, -1, -1, 0, 0, 0, 1, 1, 1]},
+    {of: 'spots', w: [-1, -1, -1, -1, 8, -1, -1, -1, -1]}
+  ];
+  const wrap = v => (v + TINY) % TINY;
+  const light = tiny.map(({values}) => Array.from({length: TINY * TINY}, (_, i) => (mean([0, 1, 2].map(c => values[3 * i + c])) + 1) / 2));
+  const filtered = (picture, w) => picture.map((_, i) => {
+    const x = i % TINY, y = Math.floor(i / TINY);
+    let total = 0;
+    for (let j = 0; j < 9; j++) total += w[j] * picture[TINY * wrap(y + Math.floor(j / 3) - 1) + wrap(x + j % 3 - 1)];
+    return Math.max(0, total);
+  });
+  const averages = picture => kernels.map(({w}) => mean(filtered(picture, w)));
+  const head = remember(() => {
+    const random = dice(4), inputs = [], answers = [];
+    light.forEach((picture, k) => {
+      for (let i = 0; i < 24; i++) {
+        inputs.push(averages(picture.map(v => v + .025 * bell(random))));
+        answers.push(k);
+      }
+    });
+    const middle = kernels.map((_, i) => mean(inputs.map(h => h[i]))), spread = middle.map((m, i) => Math.sqrt(mean(inputs.map(h => (h[i] - m) ** 2))) || 1);
+    const scaled = h => h.map((v, i) => (v - middle[i]) / spread[i]), W = names.map(() => [0, 0, 0, 0]), ready = inputs.map(scaled);
+    for (let i = 0; i < 500; i++) descend(W, ready, answers, .5);
+    return h => softmax(scores(W, scaled(h)));
+  });
+  let shot = 1, kernel = 0, shift = 0, at = [11, 7], frame = {};
+  const moved = () => light[shot].map((_, i) => light[shot][TINY * Math.floor(i / TINY) + wrap(i % TINY - shift)]);
+  const paint = figure('sliding', W => {
+    const wide = W >= 480, P = wide ? Math.min(190, W * .33) : (W - 14) / 2, k = P / TINY, top = 22, picture = moved(), map = filtered(picture, kernels[kernel].w), most = Math.max(...map);
+    const F = wide ? Math.min(110, W - 2 * P - 72) : 96, right = wide ? 2 * 36 + P + F : P + 14, middle = wide ? P + 36 : W / 2 - F / 2;
+    frame = {P, top};
+    let art = text(P / 2, 13, 'picture', 'tick') + text(right + P / 2, 13, 'feature map', 'tick');
+    art += `<svg x="0" y="${top}" width="${P.toFixed(1)}" height="${P.toFixed(1)}" viewBox="0 0 ${TINY} ${TINY}" preserveAspectRatio="none">${image(tiny[shot].url, shift, 0, TINY, TINY)}${shift ? image(tiny[shot].url, shift - TINY, 0, TINY, TINY) : ''}</svg>` + box(0, top, P, P, 'framed');
+    art += box(right, top, P, P, 'dark-tile');
+    map.forEach((v, i) => { if (v > .04 * most) art += box(right + i % TINY * k, top + Math.floor(i / TINY) * k, k + .3, k + .3, 'glow', `opacity="${(v / most).toFixed(2)}"`); });
+    const [x, y] = at, spot = [(x - 1) * k, top + (y - 1) * k, 3 * k, 3 * k];
+    art += box(...spot, 'picked-halo') + box(...spot, 'picked') + box(right + x * k - 1, top + y * k - 1, k + 2, k + 2, 'picked');
+    const c = F / 3, high = wide ? top + (P - F) / 2 : top + P + 30;
+    art += text(middle + F / 2, high - 9, 'filter', 'tick');
+    kernels[kernel].w.forEach((w, i) => {
+      const a = middle + i % 3 * c, b = high + Math.floor(i / 3) * c;
+      art += box(a, b, c, c, 'dark-tile') + text(a + c / 2, b + c / 2 + 5, num(w), `label ${w > 0 ? 'strong blue' : w < 0 ? 'strong amber' : 'dark'}`);
+    });
+    if (wide) art += arrow(P + 6, top + P / 2, middle - 6, top + P / 2, 'forth') + arrow(middle + F + 6, top + P / 2, right - 6, top + P / 2, 'forth');
+    const h = averages(picture), p = head()(h), below = (wide ? top + P : high + F) + 26, half = wide ? W / 2 - 14 : W;
+    art += text(0, below, 'averages of the three feature maps', 'tick', 'start');
+    const top3 = 2.6;
+    h.forEach((v, i) => {
+      const b = below + 12 + 27 * i, on = i === kernel ? 'rose' : 'blue', room = 112, long = half - room - 46;
+      art += text(room - 10, b + 12, kernels[i].of, 'label dark', 'end') + box(room, b, long, 14, 'track', 'rx="4"') + box(room, b, Math.min(long, long * v / top3), 14, `bar ${on}`, 'rx="4"') + text(half, b + 12, num(v), 'label dark strong', 'end');
+    });
+    const under = wide ? below : below + 112;
+    art += text(wide ? W / 2 + 14 : 0, under, 'probability of each class', 'tick', 'start');
+    art += bars(names.map((name, i) => ({name, p: p[i], tint: TINTS[i]})), wide ? W / 2 + 14 : 0, under + 12, half, {gap: 24, room: wide ? 58 : 104});
+    return {height: under + 12 + 4 * 24, art};
+  });
+  function show() {
+    const picture = moved(), [x, y] = at, {w, of} = kernels[kernel];
+    const total = w.reduce((sum, v, j) => sum + v * picture[TINY * wrap(y + Math.floor(j / 3) - 1) + wrap(x + j % 3 - 1)], 0), p = head()(averages(picture)), k = best(p);
+    $('slideNote').innerHTML = `Under the window, the sum is <strong>${num(total)}</strong>${total < -.004 ? ', which we replace with 0' : ''}. ` +
+      (total > .6 ? `The filter has found what it looks for: ${of}. ` : 'There’s little here for this filter. ') + `The network says “${names[k].toLowerCase()}”, ${percent(p[k])}.`;
+    $('shiftValue').textContent = shift === 1 ? '1 pixel' : `${shift} pixels`;
+    $('shift').value = shift;
+    paint();
+  }
+  $('shots').innerHTML = names.map(name => `<button>${name}</button>`).join('');
+  group('shots', index => { shot = index; if ($('shiftValue').textContent) show(); }, 1);
+  group('filters', index => { kernel = index; if ($('shiftValue').textContent) show(); });
+  $('shift').oninput = () => { shift = $('shift').valueAsNumber; show(); };
+  drag('sliding', (x, y) => {
+    if (x > frame.P + 8 || y > frame.top + frame.P + 8) return;
+    at = [x / frame.P, (y - frame.top) / frame.P].map(f => clamp(Math.floor(f * TINY), 1, TINY - 2));
+    show();
+  });
+  keys('sliding', (dx, dy) => { at = [clamp(at[0] + dx, 1, TINY - 2), clamp(at[1] + dy, 1, TINY - 2)]; show(); });
+  show();
+}
+
+/* 03. A head on top of an encoder. */
+{
+  const labeled = [
+    ['How much is a ticket to the coast?', 0], ['I want a refund for my ticket', 0], ['Can I pay by card?', 0], ['The ticket machine is broken and I want my money back', 0], ['The price is terrible', 0],
+    ['When does the train leave?', 1], ['The train is late again', 1], ['Which platform is it today?', 1], ['The train door is stuck and the floor is dirty', 1], ['Somebody is ill on the train', 1],
+    ['I lost my hat', 2], ['I left my bag behind', 2], ['Have you found a phone?', 2], ['Thank you, you found my coat', 2], ['I forgot my lunch and my key', 2]
+  ];
+  const messages = ['I lost my hat this morning', 'Can I get my money back?', 'Will the 09:05 be late?', 'Can I bring my bicycle on the train?'];
+  const W = [0, 1, 2].map(() => Array(TOPICS.length + 1).fill(0)), inputs = labeled.map(([words]) => unit(encode(words))), answers = labeled.map(([, key]) => key);
+  for (let i = 0; i < 400; i++) descend(W, inputs, answers, .8, .004, false);
+  const most = Math.max(...W.flat().map(Math.abs)), bikes = TOPICS.indexOf('bikes');
+  let message = 0, row = 2, frame = {};
+  const cell = (v, limit, x, y, w, h) => box(x, y, w, h, 'cell empty', 'rx="4"') + (Math.abs(v) < .005 ? '' : box(x, y, w, h, `cell ${v > 0 ? 'plus' : 'minus'}`, `rx="4" opacity="${(.12 + .88 * Math.min(1, Math.abs(v) / limit)).toFixed(2)}"`));
+  const paint = figure('head', width => {
+    const wide = width >= 520, left = wide ? 108 : 0, right = wide ? 136 : 0, c = (width - left - right) / TOPICS.length, tall = 30, h = unit(encode(messages[message]));
+    const z = scores(W, h), p = softmax(z), gap = wide ? 40 : 56, first = 74;
+    let art = '';
+    TOPICS.forEach((topic, i) => {
+      const x = left + (i + .5) * c;
+      art += `<g transform="translate(${(x + 4).toFixed(1)} 62) rotate(-58)">${text(0, 0, topic, `tick ${h[i] > .01 ? 'strong rose-ink' : ''}`, 'start')}</g>` + cell(h[i], 1, left + i * c + 1, first, c - 2, tall);
+    });
+    art += wide ? text(left - 10, first + 20, `message ${V('h')}`, 'label dark', 'end') : text(0, first + tall + 14, `↑ message ${V('h')}`, 'tick', 'start');
+    const start = first + tall + (wide ? 34 : 48);
+    if (wide) art += text(left - 10, start - 10, `head ${V('W')}`, 'tick', 'end') + text(width, start - 10, 'probability', 'tick', 'end') + text(width - 82, start - 10, 'score', 'tick', 'end');
+    W.forEach((weights, k) => {
+      const y = start + k * gap;
+      let line = '';
+      if (wide) line += text(left - 10, y + 20, DESKS[k].name, `label dark ${k === row ? 'strong' : ''}`, 'end') + text(width - 82, y + 20, num(z[k], 1), 'label dark', 'end') + text(width, y + 20, percent(p[k]), 'label dark strong', 'end');
+      else line += text(0, y - 8, DESKS[k].name, `label dark ${k === row ? 'strong' : ''}`, 'start') + text(width, y - 8, `score ${num(z[k], 1)}, ${percent(p[k])}`, 'label dark', 'end');
+      TOPICS.forEach((_, i) => line += cell(weights[i], most, left + i * c + 1, y, c - 2, tall));
+      art += `<g class="press" data-row="${k}">${box(0, y - (wide ? 4 : 20), width, tall + (wide ? 8 : 24), 'grip')}${line}</g>`;
+      if (k === row) art += box(left - 2, y - 3, TOPICS.length * c + 4, tall + 6, 'picked', 'rx="6"');
+    });
+    if (message === 3) art += box(left + bikes * c - 1, first - 3, c + 2, start + 2 * gap + tall + 6 - first, 'vacant', 'rx="6"');
+    return {height: start + 2 * gap + tall + 6, art};
+  });
+  function show() {
+    const h = unit(encode(messages[message])), z = scores(W, h), p = softmax(z), k = best(p);
+    const terms = TOPICS.map((topic, i) => [topic, h[i], W[row][i]]).filter(([, v]) => v > .005);
+    $('letterText').textContent = `“${messages[message]}”`;
+    $('headNote').innerHTML = `${DESKS[row].name}: ${terms.map(([topic, v, w]) => `${num(v)} × ${inBrackets(w, 1)} <span class="subtle">(${topic})</span>`).join(' + ')} = <strong>${num(z[row], 1)}</strong>. `
+      + (message === 3 ? `The column for bikes holds only zeros, so the answer is ${DESKS[k].name}, ${percent(p[k])}.` : `The highest score wins: ${DESKS[k].name}, ${percent(p[k])}.`);
+    mood('headNote', message === 3 ? 'bad' : '');
+    paint();
+  }
+  $('head').addEventListener('click', event => {
+    const line = event.target.closest('[data-row]');
+    if (line) { row = Number(line.dataset.row); show(); }
+  });
+  keys('head', (dx, dy) => { row = clamp(row + dx + dy, 0, 2); show(); });
+  group('letters', index => { message = index; row = [2, 0, 1, 1][index]; show(); });
+}
+
+/* 04. How many examples does a new class need? */
+{
+  const counts = [0, 1, 2, 4, 8, 16, 32, 64], depth = 12, noise = .62, runs = 4;
+  const centers = remember(() => {
+    const random = dice(31), old = [0, 1, 2].map(() => unit(Array.from({length: depth}, () => bell(random)))), own = unit(Array.from({length: depth}, () => bell(random)));
+    return [...old, unit(own.map((v, i) => .8 * v + .75 * old[1][i]))].map(c => c.map(v => 1.7 * v));
+  });
+  const trial = remember((n, seed) => {
+    const random = dice(100 + seed), draw = k => centers()[k].map(v => v + noise * bell(random)), inputs = [], answers = [];
+    const tests = [0, 1, 2, 3].flatMap(k => Array.from({length: 100}, () => [draw(k), k]));
+    for (let k = 0; k < 4; k++) for (let i = 0; i < (k < 3 ? 50 : n); i++) { inputs.push(draw(k)); answers.push(k); }
+    const W = Array.from({length: n ? 4 : 3}, () => Array.from({length: depth + 1}, () => .15 * bell(random)));
+    for (let i = 0; i < 220; i++) descend(W, inputs, answers, .5, .003);
+    const right = tests.map(([h, k]) => best(scores(W, h)) === k);
+    return {W, bikes: mean(right.slice(300).map(Number)), others: mean(right.slice(0, 300).map(Number)), at: tests.slice(300).map(([h]) => best(scores(W, h)))};
+  });
+  const result = remember(n => {
+    const all = Array.from({length: runs}, (_, i) => trial(n, i));
+    return {W: all[0].W, bikes: mean(all.map(r => r.bikes)), others: mean(all.map(r => r.others)), trains: mean(all.map(r => mean(r.at.map(k => Number(k === 1)))))};
+  });
+  let level = 0, frame = {};
+  const paintRows = figure('rows', width => {
+    const {W} = result(counts[level]), c = width / depth, tall = 26, gap = 52, most = 2.2;
+    let art = '';
+    for (let k = 0; k < 4; k++) {
+      const y = 22 + k * gap;
+      art += box(0, y - 14, 11, 11, `bar ${TINTS[k]}`, 'rx="3"') + text(17, y - 4, DESKS[k].name, `label dark ${k === 3 ? 'strong' : ''}`, 'start');
+      if (!W[k]) art += box(1, y + 2, width - 2, tall, 'vacant', 'rx="5"') + text(width / 2, y + 20, 'no row yet', 'tick');
+      else for (let i = 0; i < depth; i++) {
+        const v = W[k][i];
+        art += box(i * c + 1, y + 2, c - 2, tall, 'cell empty', 'rx="4"') + box(i * c + 1, y + 2, c - 2, tall, `cell ${v > 0 ? 'plus' : 'minus'}`, `rx="4" opacity="${(.1 + .9 * Math.min(1, Math.abs(v) / most)).toFixed(2)}"`);
+      }
+    }
+    return {height: 22 + 3 * gap + tall + 6, art};
+  });
+  const paintCurve = figure('learning', width => {
+    const height = 212, left = 44, top = 10, base = height - 40, x = i => left + 8 + i / 7 * (width - left - 20), y = v => base - v * (base - top), all = counts.map(n => result(n));
+    frame = {left: left + 8, wide: width - left - 20};
+    let art = '';
+    for (const v of [0, .25, .5, .75, 1]) art += path(`M${left} ${y(v).toFixed(1)}H${width}`, 'grid') + text(left - 7, y(v) + 5, percent(v), 'tick', 'end');
+    counts.forEach((n, i) => art += text(x(i), base + 17, n, `tick ${i === level ? 'strong rose-ink' : ''}`));
+    art += text((left + width) / 2, height - 3, 'labeled bicycle messages', 'tick') + path(`M${x(level).toFixed(1)} ${base}V${top}`, 'guide');
+    art += path(trace(all.map((r, i) => [x(i), y(r.others)])), 'curve grey') + path(trace(all.map((r, i) => [x(i), y(r.bikes)])), 'curve green');
+    art += dot(x(level), y(all[level].others), 5, 'spot') + dot(x(level), y(all[level].bikes), 6, 'spot green');
+    const {bikes, others, trains} = all[level], n = counts[level];
+    $('newNote').innerHTML = n === 0 ? `Without a fourth row, <strong>no</strong> bicycle message can reach the right desk. ${percent(trains)} of them go to Trains.`
+      : `<strong>${percent(bikes)}</strong> of the bicycle messages reach the right desk. The other messages are right ${percent(others)} of the time, compared with ${percent(all[0].others)} before.`;
+    mood('newNote', bikes < .5 ? 'bad' : bikes > .8 ? 'good' : '');
+    return {height, art};
+  });
+  function show() {
+    $('exampleValue').textContent = counts[level];
+    $('examples').value = level;
+    $('examples').setAttribute('aria-valuetext', `${counts[level]} examples`);
+    paintRows();
+    paintCurve();
+  }
+  $('examples').oninput = () => { level = $('examples').valueAsNumber; show(); };
+  drag('learning', x => { level = clamp(Math.round((x - frame.left) / frame.wide * 7), 0, 7); show(); });
+  show();
+}
+
+/* 05. Classes written by the reader. */
+{
+  const messages = ['I left my umbrella on the 09:05', 'Can I bring my bicycle on the train?', 'There’s ice on the steps, and people are slipping', 'Thank you! The guard was so kind'];
+  const lists = [
+    {start: DESKS.slice(0, 3), extra: DESKS[3], message: 0},
+    {start: [{name: 'Happy', about: 'thanks and praise'}, {name: 'Angry', about: 'complaints about bad or rude service'}], extra: {name: 'Hungry', about: 'asking for food or drinks'}, message: 3},
+    {start: [{name: 'Cleaners', about: 'clean up ice, litter and wet floors'}, {name: 'First aid', about: 'help people who are ill or hurt'}, {name: 'Engineers', about: 'repair broken doors and lights'}], extra: {name: 'Café staff', about: 'serve coffee, tea and snacks'}, message: 2}
+  ];
+  let ask = 0, options = [], ready = false;
+  function show() {
+    const message = $('message').value, z = options.map(option => fit(message, option)), p = softmax(z), k = best(p), known = wordsOf(message).filter(meaning);
+    [...$('options').children].forEach((line, i) => {
+      line.querySelector('i').style.width = percent(p[i], 1);
+      line.querySelector('.share').textContent = percent(p[i]);
+    });
+    const tie = p.filter(v => v > p[k] - .02).length > 1;
+    $('optionNote').innerHTML = (!known.length ? 'Our toy doesn’t know any of the words in this message, so every option gets the same probability.'
+      : Math.max(...z) < .01 ? 'Nothing in the message matches any of the options, so they all get the same probability.'
+      : tie ? 'It’s too close to call. Try describing the options more clearly.'
+      : `The answer is <strong>${escaped(options[k].name || 'the unnamed option')}</strong>, ${percent(p[k])}.`) + ' Labeled examples used: 0. Weights changed: 0.';
+    $('addOption').disabled = options.length > 5;
+  }
+  function build(focus = -1) {
+    $('options').replaceChildren(...options.map((option, i) => {
+      const line = document.createElement('div');
+      line.className = 'option';
+      line.style.setProperty('--tray', PAINTS[TINTS[i]]);
+      line.innerHTML = `<input type="text" maxlength="24" autocomplete="off" spellcheck="false" aria-label="Name of option ${i + 1}" placeholder="Name" value="${escaped(option.name)}"><input type="text" maxlength="70" autocomplete="off" spellcheck="false" aria-label="Description of option ${i + 1}" placeholder="What is it for?" value="${escaped(option.about)}"><button class="plain" aria-label="Remove option ${i + 1}" title="Remove">✕</button><span class="meter"><i></i></span><span class="share"></span>`;
+      const [name, about] = line.querySelectorAll('input'), remove = line.querySelector('button');
+      name.oninput = () => { option.name = name.value; show(); };
+      about.oninput = () => { option.about = about.value; show(); };
+      remove.disabled = options.length < 3;
+      remove.onclick = () => { options.splice(i, 1); build(); $('addOption').focus({preventScroll: true}); };
+      return line;
+    }));
+    show();
+    if (focus >= 0) $('options').children[focus].querySelector('input').focus({preventScroll: true});
+  }
+  const chooseNote = group('notes', index => { $('message').value = messages[index]; if (ready) show(); });
+  function restart(index) {
+    ask = index;
+    options = lists[index].start.map(option => ({...option}));
+    $('message').value = messages[lists[index].message];
+    chooseNote(lists[index].message, true);
+    build();
+  }
+  group('asks', restart);
+  ready = true;
+  $('message').oninput = () => { chooseNote(-1, true); show(); };
+  $('addOption').onclick = () => {
+    const {extra} = lists[ask], fresh = !options.some(option => option.name === extra.name);
+    options.push(fresh ? {...extra} : {name: '', about: ''});
+    build(fresh ? -1 : options.length - 1);
+  };
+  $('resetOptions').onclick = () => restart(ask);
+}
+
+/* 06. Options that look at the message. */
+{
+  const messages = ['I left my umbrella on the 09:05', 'Please refund my ticket, the train was late', 'Can I bring my bicycle on the train?'];
+  let message = 0, extra = false, option = 2;
+  const list = () => DESKS.slice(0, extra ? 4 : 3);
+  /* Attention: words that share a topic with the option get more of it. */
+  const looks = (words, {name, about}) => {
+    const key = encode(`${name} ${about}`);
+    return softmax(words.map(word => meaning(word) ? 5 * inner(meaning(word), key) / size(key) : 0));
+  };
+  const paint = figure('reading', width => {
+    const words = wordsOf(messages[message]), options = list(), a = looks(words, options[option]), z = options.map(o => fit(messages[message], o)), p = softmax(z);
+    const space = width < 420 ? 4 : 6, wides = words.map(word => word.length * 8.2 + (width < 420 ? 13 : 18)), rows = [[]];
+    let used = 0;
+    wides.forEach((w, i) => {
+      if (used + w > width) { rows.push([]); used = 0; }
+      rows.at(-1).push(i);
+      used += w + space;
+    });
+    const place = [];
+    rows.forEach((row, r) => {
+      let x = (width - sum(row.map(i => wides[i])) - space * (row.length - 1)) / 2;
+      for (const i of row) { place[i] = [x + wides[i] / 2, 24 + 58 * r]; x += wides[i] + space; }
+    });
+    const n = options.length, step = width / n, tab = Math.min(step - 8, 132), deck = 24 + 58 * rows.length + 74, from = (option + .5) * step;
+    let art = text(0, 12, 'the message', 'tick', 'start') + text(0, deck - 8, n * step > 420 ? 'the options' : '', 'tick', 'start');
+    words.forEach((_, i) => {
+      const [x, y] = place[i];
+      art += path(`M${from.toFixed(1)} ${deck}C${from.toFixed(1)} ${deck - 44} ${x.toFixed(1)} ${y + 76} ${x.toFixed(1)} ${y + 46}`, 'beam', `stroke-width="${(1 + 11 * a[i]).toFixed(1)}" opacity="${(.18 + .82 * a[i]).toFixed(2)}"`);
+    });
+    words.forEach((word, i) => {
+      const [x, y] = place[i];
+      art += box(x - wides[i] / 2, y, wides[i], 28, 'tab', 'rx="7"') + box(x - wides[i] / 2, y, wides[i], 28, 'glow', `rx="7" opacity="${(.45 * a[i]).toFixed(2)}"`) + text(x, y + 19, word, `label dark ${a[i] > 1.4 / words.length ? 'strong' : ''}`) + text(x, y + 42, percent(a[i]), 'tick small halo');
+    });
+    const scorer = deck + 72, floor = scorer + 116, tallest = 74;
+    options.forEach((o, k) => {
+      const x = (k + .5) * step, parts = o.name.split(' ');
+      art += `<g class="press" data-option="${k}">${box(x - tab / 2, deck, tab, 42, `tab ${k === option ? 'now' : ''}`, 'rx="8"')}${parts.map((part, i) => text(x, deck + (parts.length > 1 ? 18 + 16 * i : 26), part, `label dark ${k === option ? 'strong' : ''}`)).join('')}</g>`;
+      art += arrow(x, deck + 46, x, scorer - 4, 'forth', 6) + arrow(x, scorer + 32, x, scorer + 44, 'forth', 6);
+      const w = Math.min(46, step * .5), high = Math.max(2, tallest * p[k]);
+      art += box(x - w / 2, floor - high + 14, w, high, `bar ${TINTS[k]}`, 'rx="4"') + text(x, floor + 32, `${percent(p[k])}`, 'label dark strong') + text(x + 9, scorer - 10, `${V('h')}<tspan dy="3" font-size="11">${k + 1}</tspan>`, 'tick', 'start');
+      art += text(x, floor + 50, `score ${num(z[k], 1)}`, 'tick');
+    });
+    art += box(2, scorer, width - 4, 28, 'scorer', 'rx="8"') + text(width / 2, scorer + 19, width > 420 ? `one scoring head ${V('w')}, shared by all the options` : `one shared scoring head ${V('w')}`, 'label dark');
+    return {height: floor + 54, art};
+  });
+  function show() {
+    const words = wordsOf(messages[message]), options = list(), a = looks(words, options[option]), z = options.map(o => fit(messages[message], o)), p = softmax(z), k = best(p);
+    const top = words.map((word, i) => [word, a[i]]).filter(([, v]) => v > 1.4 / words.length).sort((x, y) => y[1] - x[1]).slice(0, 3).map(([word]) => `“${word}”`);
+    const said = top.length > 1 ? `${top.slice(0, -1).join(', ')} and ${top.at(-1)}` : top[0];
+    $('readingNote').innerHTML = (top.length ? `<strong>${options[option].name}</strong> looks mostly at ${said}. ` : `<strong>${options[option].name}</strong> finds nothing of interest, so its Attention is spread evenly. `)
+      + `Its score is ${num(z[option], 1)}. The winner is ${options[k].name}, ${percent(p[k])}.${extra ? ' The new option added words to the input. The weights are the same as before.' : ''}`;
+    $('fourth').setAttribute('aria-pressed', String(extra));
+    paint();
+  }
+  $('reading').addEventListener('click', event => {
+    const tab = event.target.closest('[data-option]');
+    if (tab) { option = Number(tab.dataset.option); show(); }
+  });
+  keys('reading', (dx, dy) => { option = clamp(option + dx + dy, 0, list().length - 1); show(); });
+  $('fourth').onclick = () => { extra = !extra; option = extra ? 3 : Math.min(option, 2); show(); };
+  group('evidence', index => { message = index; option = [2, 0, extra ? 3 : 1][index]; show(); });
+}
+
+/* 07. Writing an answer, or choosing one. */
+{
+  const cases = [
+    {text: 'I paid twice for my ticket! I want my money back today.', desk: [.93, .04, .03], refund: .96, urgency: [.02, .18, .8]},
+    {text: 'I left my umbrella on the 09:05. No hurry, it’s an old one.', desk: [.01, .04, .95], refund: .01, urgency: [.88, .1, .02]},
+    {text: 'The 09:05 is late again. Will I miss my connection at 10:00?', desk: [.04, .94, .02], refund: .12, urgency: [.05, .41, .54]}
+  ], levels = ['low', 'medium', 'high'];
+  let at = 0, passes = 0;
+  const tokens = () => {
+    const {desk, refund, urgency} = cases[at];
+    return ['{', '\n  "desk"', ':', ` "${DESKS[best(desk)].name}"`, ',', '\n  "refund"', ':', refund > .5 ? ' "yes"' : ' "no"', ',', '\n  "urgency"', ':', ` "${levels[best(urgency)]}"`, '\n}'];
+  };
+  const paint = figure('chosen', width => {
+    const {desk, refund, urgency} = cases[at], on = passes > 0, room = 104;
+    const heading = (y, words, kind) => text(0, y, words, 'label dark strong', 'start') + text(width, y, kind, 'tick', 'end');
+    const blank = list => on ? list : list.map(item => ({...item, p: 0}));
+    let art = heading(13, 'Which desk?', 'choice') + bars(blank(desk.map((p, i) => ({name: DESKS[i].name, p, tint: TINTS[i]}))), 0, 22, width, {gap: 21, room, tall: 12});
+    art += heading(108, 'Do they want a refund?', 'yes or no') + bars(blank([{name: 'yes', p: refund, tint: 'green'}]), 0, 117, width, {gap: 21, room, tall: 12});
+    art += heading(161, 'How urgent is it?', 'score') + bars(blank(urgency.map((p, i) => ({name: `${i}: ${levels[i]}`, p, tint: 'rose'}))), 0, 170, width, {gap: 21, room, tall: 12});
+    const score = sum(urgency.map((p, i) => i * p));
+    art += text(room, 246, on ? `average: ${num(score)}` : 'average:', 'label dark strong', 'start');
+    return {height: 252, art: on ? art : art.replace(/>0%</g, '>–<')};
+  });
+  function show() {
+    const list = tokens(), over = passes >= list.length;
+    $('caseText').textContent = `“${cases[at].text}”`;
+    $('written').innerHTML = list.slice(0, passes).map(token => `<span>${escaped(token)}</span>`).join('');
+    $('slowPasses').textContent = passes === 1 ? '1 pass' : `${passes} passes`;
+    $('fastPasses').textContent = passes ? '1 pass, done' : '0 passes';
+    $('passNote').innerHTML = !passes ? 'Both models have read the message and the three questions. Now they answer.'
+      : over ? `The language model needed <strong>${list.length} passes</strong>, one after the other. The decision model needed <strong>one</strong>, and it also tells us how sure it is.`
+      : passes === 1 ? 'After one pass, the decision model has answered all three questions. The language model has written a bracket.'
+      : `The language model is still writing: pass ${passes} of ${list.length}.`;
+    mood('passNote', over ? 'good' : '');
+    $('stepPass').disabled = over;
+    paint();
+  }
+  const run = player('playPass', {step: () => { passes++; show(); }, finished: () => passes >= tokens().length, rewind: () => { passes = 0; show(); }, delay: () => passes === 1 ? 1500 : 420});
+  $('stepPass').onclick = () => { run.stop(); passes++; show(); };
+  $('playPass').onclick = () => run.running ? run.stop() : run.play();
+  $('resetPass').onclick = () => { run.stop(); passes = 0; show(); };
+  group('cases', index => { run.stop(); at = index; passes = 0; show(); });
+}
+
+/* 08. Honest probabilities, and a threshold. */
+{
+  const boldness = [.4, .65, 1, 1.4, 1.8, 2.3, 2.8, 3.4, 4], order = mix(Array.from({length: 100}, (_, i) => i), dice(8));
+  const random = dice(77), decisions = Array.from({length: 2000}, () => {
+    const z = [0, 1, 2].map(() => 1.5 * bell(random)), p = softmax(z);
+    let left = random(), truth = 0;
+    while (truth < 2 && left > p[truth]) left -= p[truth++];
+    return {z, truth};
+  });
+  const report = remember(level => {
+    const all = decisions.map(({z, truth}) => {
+      const p = softmax(z.map(v => boldness[level] * v)), k = best(p);
+      return {sure: p[k], right: k === truth, brier: sum(p.map((v, i) => (v - (i === truth)) ** 2))};
+    });
+    const bins = Array.from({length: 10}, () => []);
+    all.forEach(d => bins[Math.min(9, Math.floor((d.sure - 1 / 3) * 15))].push(d));
+    return {all, brier: mean(all.map(d => d.brier)), right: mean(all.map(d => Number(d.right))), sure: mean(all.map(d => d.sure)), bins: bins.filter(b => b.length > 24).map(b => ({x: mean(b.map(d => d.sure)), y: mean(b.map(d => Number(d.right))), n: b.length}))};
+  });
+  let level = 2, bar = .8;
+  function tally() {
+    const {all} = report(level), decided = all.filter(d => d.sure >= bar), bad = decided.filter(d => !d.right).length;
+    const wrong = Math.round(bad / 20), done = Math.round(decided.length / 20);
+    return {wrong, good: done - wrong, person: 100 - done, share: decided.length ? bad / decided.length : 0};
+  }
+  const paintCurve = figure('reliability', width => {
+    const S = Math.min(width - 46, 236), left = 46, x = v => left + (v - .3) / .7 * S, y = v => 8 + S - (v - .3) / .7 * S, {bins} = report(level);
+    let art = '';
+    for (const v of [.4, .6, .8, 1]) art += path(`M${left} ${y(v).toFixed(1)}H${(left + S).toFixed(1)}`, 'grid') + text(left - 7, y(v) + 5, percent(v), 'tick', 'end') + text(x(v), S + 26, percent(v), 'tick', v === 1 ? 'end' : 'middle');
+    art += path(`M${x(.3)} ${y(.3)}L${x(1)} ${y(1)}`, 'guide') + text(x(.34), y(.93), 'right this often', 'tick', 'start') + text(left + S / 2, S + 45, 'the model’s confidence', 'tick');
+    art += path(`M${x(bar).toFixed(1)} ${y(.3)}V${y(1)}`, 'curve dashed faint');
+    const look = level > 2 ? 'amber' : level < 2 ? 'blue' : 'green';
+    art += path(trace(bins.map(b => [x(b.x), y(Math.max(.3, b.y))])), `curve ${look}`) + bins.map(b => dot(x(b.x), y(Math.max(.3, b.y)), (3 + Math.sqrt(b.n) / 5).toFixed(1), `word ${look}`)).join('');
+    return {height: S + 49, art};
+  });
+  const paintDots = figure('outcomes', width => {
+    const S = Math.min(width, 260), k = S / 10, left = (width - S) / 2, {good, wrong} = tally();
+    return {height: S + 4, art: order.map((rank, i) => dot(left + (i % 10 + .5) * k, (Math.floor(i / 10) + .5) * k + 2, (k * .4).toFixed(1), `run ${rank < good ? 'ok' : rank < good + wrong ? 'bad' : 'person'}`)).join('')};
+  });
+  function show() {
+    const {good, wrong, person, share} = tally(), {brier, right, sure} = report(level);
+    $('boldValue').textContent = level === 2 ? 'calibrated' : level < 2 ? 'too modest' : level > 5 ? 'far too bold' : 'too bold';
+    $('barValue').textContent = percent(bar);
+    $('bold').value = level;
+    $('bold').setAttribute('aria-valuetext', $('boldValue').textContent);
+    $('barRange').value = Math.round(100 * bar);
+    $('trustNote').innerHTML = `On average, the model says ${percent(sure)} and is right ${percent(right)} of the time. Brier score: ${num(brier)}. Of 100 messages, it decides <strong>${good + wrong}</strong>, gets <strong>${wrong}</strong> of those wrong, and passes ${person} to a person.`;
+    mood('trustNote', share > 1 - bar + .03 ? 'bad' : level === 2 ? 'good' : '');
+    paintCurve();
+    paintDots();
+  }
+  $('bold').oninput = () => { level = $('bold').valueAsNumber; show(); };
+  $('barRange').oninput = () => { bar = $('barRange').valueAsNumber / 100; show(); };
+  show();
+}
+
+/* 09. Missing options and distractions. */
+{
+  const messages = ['I left my umbrella on the 09:05.', 'Where can I buy a coffee?'];
+  const asides = {aboutFare: 'I’d paid the full fare for my ticket.', aboutDelay: 'The train was late, and I waited an hour on the platform.', aboutCafe: 'I’d just had a sandwich and a cake at the café.'};
+  const added = new Set();
+  let victim = 0, none = false;
+  function judge() {
+    const words = [messages[victim], ...[...added].map(id => asides[id])].join(' ');
+    return softmax([...DESKS.slice(0, 3).map(desk => fit(words, desk)), ...(none ? [4] : [])]);
+  }
+  const name = k => k === 3 ? 'None of these' : DESKS[k].name;
+  const paint = figure('belief', width => ({height: 116, art: bars(judge().map((p, k) => ({name: name(k), p, tint: k === 3 ? 'grey' : TINTS[k]})), 0, 4, width, {gap: 29, room: 116, tall: 17})}));
+  function show() {
+    const p = judge(), k = best(p), wanted = victim ? 3 : 2, right = k === wanted;
+    $('victimText').innerHTML = `“${messages[victim]}${[...added].map(id => ` <mark>${asides[id]}</mark>`).join('')}”`;
+    $('none').setAttribute('aria-pressed', String(none));
+    for (const id in asides) $(id).setAttribute('aria-pressed', String(added.has(id)));
+    $('limitNote').innerHTML = `<strong>${name(k)}</strong>, ${percent(p[k])}. ` + (right ? victim ? 'None of the desks sells coffee, and now the model can say so.' : added.size ? 'It’s still right, but look at how the probabilities have moved.' : 'That’s the right desk.'
+      : victim ? none ? 'The extra sentences have led it astray.' : 'No desk sells coffee, but the model has no way to say so.'
+      : `The message still belongs to Lost property. ${added.size === 1 ? 'One harmless sentence was enough to change the answer.' : 'The harmless sentences have changed the answer.'}`);
+    mood('limitNote', right ? 'good' : 'bad');
+    paint();
+  }
+  for (const id in asides) $(id).onclick = () => { added.delete(id) || added.add(id); show(); };
+  $('none').onclick = () => { none = !none; show(); };
+  group('victims', index => { victim = index; added.clear(); show(); });
+}
+
+/* 10. Five problems. */
+{
+  const quiz = [
+    ['A classifier with its own head has 5 classes, and its vector h holds 300 numbers. We add a class. How many weights does W gain?', ['1', '300', '1,500'], 1, 'W has one row for each class, and each row is as long as h.', 'language'],
+    ['A message fits none of the classes that a fixed classifier knows. What does the classifier do?', ['It stays silent', 'It creates a new class', 'It still chooses one of its classes'], 2, 'Softmax always shares out 100% among the classes it has.', 'newclass'],
+    ['We give a decision model one more option. What changes?', ['The input gets longer', 'The scoring head gets a new row', 'The Transformer is trained again'], 0, 'Options are text, and the same scoring head serves all of them.', 'inside'],
+    ['A score has three levels, 0, 1 and 2, with probabilities of 10%, 30% and 60%. What’s the result?', ['1', '1.5', '2'], 1, '0 × 0.1 + 1 × 0.3 + 2 × 0.6 = 1.5.', 'onepass'],
+    ['A model makes 200 decisions, each with 90% confidence. 150 of them are right. What do we call the model?', ['Calibrated', 'Too modest', 'Too bold'], 2, 'It was right 150 ÷ 200 = 75% of the time, but it told us 90%.', 'calibration']
+  ];
+  let at = 0, score = 0;
+  function ask() {
+    const [problem, choices, key, reason, section] = quiz[at];
+    $('progress').textContent = `Problem ${at + 1} of ${quiz.length}`;
+    $('problem').innerHTML = problem;
+    $('feedback').textContent = 'Choose one answer.';
+    mood('feedback');
+    $('advance').hidden = false;
+    $('advance').disabled = true;
+    $('advance').textContent = at === quiz.length - 1 ? 'See result' : 'Next problem';
+    $('answers').replaceChildren(...choices.map((choice, i) => {
+      const button = document.createElement('button');
+      button.innerHTML = `<span>${choice}</span>`;
+      button.onclick = () => {
+        for (const other of $('answers').children) other.disabled = true;
+        button.setAttribute('aria-pressed', 'true');
+        button.classList.add('wrong');
+        $('answers').children[key].className = 'right';
+        score += i === key;
+        mood('feedback', i === key ? 'good' : 'bad');
+        $('feedback').innerHTML = `${i === key ? 'Correct.' : `Not quite. Best choice: ${choices[key]}.`} ${reason} <a href="#${section}">Revisit the example</a>.`;
+        $('advance').disabled = false;
+      };
+      return button;
+    }));
+  }
+  $('advance').onclick = () => {
+    at++;
+    if (at < quiz.length) ask();
+    else {
+      $('progress').textContent = 'Complete';
+      $('problem').textContent = `${score} of ${quiz.length} correct`;
+      $('answers').replaceChildren();
+      $('feedback').innerHTML = 'One more to think about: we have 5,000 labeled messages, and our desks haven’t changed in ten years. What would you try first? A small model with its own head is a good bet, for the reasons in <a href="#limits">section 9</a>.';
+      mood('feedback');
+      $('advance').hidden = true;
+    }
+    $('problem').focus({preventScroll: true});
+  };
+  $('restart').onclick = () => {
+    at = score = 0;
+    ask();
+  };
+  ask();
+}
+</script>
+</body>
+</html>
