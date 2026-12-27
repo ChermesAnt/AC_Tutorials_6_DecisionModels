@@ -622,15 +622,15 @@ footer { margin-top: 8px; }
 <div class="lesson">
   <div class="prose">
     <p>Put a few hundred sorted messages on a big table, with similar ones close together. You could soon draw lines between the piles. A classifier does the same, with numbers.</p>
-    <p>First, we describe each message with a list of numbers, its <dfn>features</dfn>, and write them as a vector <b><i>h</i></b>. To fit on a page, our diagram uses only two: how much a message is about money, and how much it’s about time. Real models use hundreds or thousands, and learn them from data.</p>
+    <p>First, we describe each message with a list of numbers, its <dfn>features</dfn>, and write them as a vector <b><i>h</i></b>. To fit on a page, our diagram starts from only two: how much a message is about money, and how much it’s about time. From these, we compute two more, the square of each number. Real models use hundreds or thousands, and learn them from data.</p>
     <p>Each class <i>k</i> has its own weights, <b><i>w</i></b><sub><i>k</i></sub>, and one extra number <i>b</i><sub><i>k</i></sub>, the <dfn>bias</dfn>. Together they give the class a score:</p>
     <div class="formula"><math display="block" aria-label="z k equals w k dot h plus b k"><msub><mi>z</mi><mi>k</mi></msub><mo>=</mo><msub><mi mathvariant="bold-italic">w</mi><mi>k</mi></msub><mo>·</mo><mi mathvariant="bold-italic">h</mi><mo>+</mo><msub><mi>b</mi><mi>k</mi></msub></math></div>
     <p>The higher the score, the better the match. Just as in <a href="https://chermesant.github.io/AC_Tutorials_1_Attention/#calculation" target="_blank" rel="noopener">Attention</a>, softmax turns the scores into probabilities that add up to 100%:</p>
     <div class="formula"><math display="block" aria-label="p k equals e to the z k, divided by the sum over j of e to the z j"><msub><mi>p</mi><mi>k</mi></msub><mo>=</mo><mfrac><msup><mi>e</mi><msub><mi>z</mi><mi>k</mi></msub></msup><mrow><munder><mo>∑</mo><mi>j</mi></munder><msup><mi>e</mi><msub><mi>z</mi><mi>j</mi></msub></msup></mrow></mfrac></math></div>
     <p>To learn the weights, we need <dfn>labeled examples</dfn>: messages that somebody has already sorted. If the right class of an example is <i>c</i>, its loss is −ln <i>p</i><sub><i>c</i></sub>, the cross-entropy. It’s zero when the model is certain and right, and large when it’s confident and wrong. <a href="https://chermesant.github.io/AC_Tutorials_4_ModelTraining/#descent" target="_blank" rel="noopener">Gradient descent</a> then nudges the weights to make the average loss smaller.</p>
-    <p>Press <strong>Play</strong>. The colored regions show which class wins at each point, and the <dfn>decision boundaries</dfn> between them move until most messages are on the right side. A few never get there: a refund for a late train is about both money and time, and these boundaries are always straight, so they can’t bend around it. Then drag the question mark. Near a boundary, the probabilities are shared. Far from it, one class takes nearly everything.</p>
+    <p>Press <strong>Play</strong>. The colored regions show which class wins at each point, and the <dfn>decision boundaries</dfn> between them bend until nearly every message is on the right side. With money and time alone, they could only be straight lines. The squares let them curve, although the score is still the same weighted sum. Then drag the question mark. Near a boundary, the probabilities are shared. Far from it, one class takes nearly everything.</p>
     <p>Notice that every point on the page belongs to one of the three colors, even in the empty corner where we’ve never seen a message. Keep that in mind for section&nbsp;4.</p>
-    <p>Two numbers were enough here because we chose them well. <a href="#pictures">Where do features come from when the input is a picture?</a></p>
+    <p>A few numbers were enough here because we chose them well. <a href="#pictures">Where do features come from when the input is a picture?</a></p>
   </div>
   <div class="lab">
     <h3>Draw the boundaries</h3>
@@ -1329,44 +1329,44 @@ function bars(list, x, y, w, {gap = 27, room = 112, tall = 14} = {}) {
 
 /* 01. Boundaries between three classes. */
 {
-  const random = dice(12), inputs = [], answers = [], places = [[.8, .05], [.17, .95], [.2, .05]];
-  /* Tickets and Trains are curved bands, and Lost property is a fan around the corner. A few messages are about both money and time. */
-  const shapes = [
-    () => { const t = random(); return [.4 + .53 * t, .14 + .4 * t * t]; },
-    () => { const t = random() ** .8; return [.1 + .42 * t ** 2.4, .42 + .44 * t]; },
-    () => { const far = .37 * Math.sqrt(random()), turn = random() * Math.PI / 2; return [.06 + far * Math.cos(turn), .13 + far * Math.sin(turn)]; }
-  ];
-  shapes.forEach((shape, k) => {
-    for (let i = 0; i < 34; i++) {
-      const both = i < 3 && k < 2, [a, b] = both ? [.5, .5] : shape(), loose = both ? .07 : .035;
-      inputs.push([clamp(a + loose * bell(random), .03, .97), clamp(b + loose * bell(random), .11, .89)]);
-      answers.push(k);
-    }
-  });
-  const longest = 60, centered = h => h.map(v => 4 * (v - .5)), ready = inputs.map(centered);
-  let W, steps, loss, probe = [.9, .72], frame = {};
-  const guess = h => softmax(scores(W, centered(h)));
+  const random = dice(12), inputs = [], answers = [], places = [[.84, .05], [.17, .95], [.17, .05]], count = [0, 0, 0];
+  /* Trains fills a bowl, and a gentler curve below it separates Lost property from Tickets. The borders are a little blurred, and the top right corner stays empty. */
+  for (let i = 0; i < 6000; i++) {
+    const a = .03 + .94 * random(), b = .1 + .8 * random(), blur = .025 * bell(random);
+    const k = b + blur > .34 + 2.2 * (a - .43) ** 2 ? 1 : a + blur < .58 - b * b ? 2 : 0;
+    if (count[k] === 38 || a > .64 && b > .6 || inputs.some(([c, d]) => Math.hypot(a - c, b - d) < .045)) continue;
+    count[k]++;
+    inputs.push([a, b]);
+    answers.push(k);
+  }
+  /* The two numbers, then their squares. The squares let the boundaries curve. */
+  const longest = 60, features = h => { const [a, b] = h.map(v => 4 * (v - .5)); return [a, b, a * a - 1.3, b * b - 1.3]; }, ready = inputs.map(features);
+  let W, steps, loss, probe = [.9, .74], frame = {};
+  const guess = h => softmax(scores(W, features(h)));
   function rewind() {
-    W = [[.35, .3, 0], [-.25, .1, .1], [.1, -.45, 0]];
+    W = [[.35, .3, 0, 0, 0], [-.25, .1, 0, 0, .1], [.1, -.45, 0, 0, 0]];
     steps = 0;
     loss = -mean(ready.map((h, n) => Math.log(softmax(scores(W, h))[answers[n]])));
   }
-  /* The part of the square where class k beats all the others. Each rival cuts it along a straight line. */
-  const area = k => W.reduce((shape, _, j) => {
-    if (j === k) return shape;
-    const lead = h => { const s = scores(W, centered(h)); return s[k] - s[j]; };
-    return shape.flatMap((a, i) => {
-      const b = shape[(i + 1) % shape.length], p = lead(a), q = lead(b), cut = a.map((v, m) => v + (b[m] - v) * p / (p - q));
-      return [...(p >= 0 ? [a] : []), ...(p >= 0 !== q >= 0 ? [cut] : [])];
-    });
-  }, [[0, 0], [1, 0], [1, 1], [0, 1]]);
+  /* The regions, traced on a fine grid. Where classes meet inside a cell, each one keeps the part where it beats the others. */
+  function regions() {
+    const cells = 44, marks = Array.from({length: cells + 1}, (_, j) => Array.from({length: cells + 1}, (_, i) => [i / cells, j / cells, ...scores(W, features([i / cells, j / cells]))]));
+    const won = W.map(() => []), leader = mark => best(mark.slice(2));
+    for (let j = 0; j < cells; j++) for (let i = 0; i < cells; i++) {
+      const cell = [marks[j][i], marks[j][i + 1], marks[j + 1][i + 1], marks[j + 1][i]], here = new Set(cell.map(leader));
+      here.forEach(k => won[k].push(here.size === 1 ? cell : [...here].reduce((shape, rival) => rival === k ? shape : shape.flatMap((a, n) => {
+        const b = shape[(n + 1) % shape.length], p = a[k + 2] - a[rival + 2], q = b[k + 2] - b[rival + 2];
+        return [...(p >= 0 ? [a] : []), ...(p >= 0 !== q >= 0 ? [a.map((v, m) => v + (b[m] - v) * p / (p - q))] : [])];
+      }), cell)));
+    }
+    return won;
+  }
   const paint = figure('plane', width => {
     const wide = width >= 500, P = wide ? Math.min(330, width * .56) : Math.min(width - 26, 290), left = 26, x = v => left + v * P, y = v => P - v * P;
     frame = {left, P};
     let art = '<g opacity=".2">';
-    W.forEach((_, k) => {
-      const shape = area(k);
-      if (shape.length) art += path(`M${shape.map(h => `${x(h[0]).toFixed(1)} ${y(h[1]).toFixed(1)}`).join('L')}Z`, `region ${TINTS[k]}`);
+    regions().forEach((shapes, k) => {
+      art += path(shapes.filter(shape => shape.length).map(shape => `M${shape.map(h => `${x(h[0]).toFixed(2)} ${y(h[1]).toFixed(2)}`).join('L')}Z`).join(''), `region ${TINTS[k]}`);
     });
     art += '</g>' + box(left, 0, P, P, 'framed');
     inputs.forEach((h, n) => art += dot(x(h[0]), y(h[1]), 4, `word ${TINTS[answers[n]]}`));
@@ -1380,7 +1380,7 @@ function bars(list, x, y, w, {gap = 27, room = 112, tall = 14} = {}) {
   });
   function show() {
     const right = inputs.filter((h, n) => best(guess(h)) === answers[n]).length, p = guess(probe), k = best(p);
-    const corner = probe[0] > .62 && probe[1] > .62 && steps >= 20;
+    const corner = probe[0] > .6 && probe[1] > .65 && steps >= 20;
     $('planeNote').innerHTML = `Step ${steps}. <strong>${right} of ${inputs.length}</strong> messages are on the right side, and the average loss is ${num(loss)}. ` +
       (corner ? `The question mark is far from all the examples, but the model still says ${DESKS[k].name}, ${percent(p[k])}.` : `The question mark goes to ${DESKS[k].name}, ${percent(p[k])}.`);
     $('stepPlane').disabled = steps >= longest;
@@ -1395,7 +1395,7 @@ function bars(list, x, y, w, {gap = 27, room = 112, tall = 14} = {}) {
   const run = player('playPlane', {step, finished: () => steps >= longest, rewind: () => { rewind(); show(); }, delay: 110});
   $('stepPlane').onclick = () => { run.stop(); step(); };
   $('playPlane').onclick = () => run.running ? run.stop() : run.play();
-  $('resetPlane').onclick = () => { run.stop(); rewind(); probe = [.9, .72]; show(); };
+  $('resetPlane').onclick = () => { run.stop(); rewind(); probe = [.9, .74]; show(); };
   const place = (a, b) => { probe = [clamp(a, .04, .96), clamp(b, .04, .96)]; show(); };
   drag('plane', (x, y) => y < frame.P + 12 && x < frame.left + frame.P + 12 && place((x - frame.left) / frame.P, 1 - y / frame.P));
   keys('plane', (dx, dy) => place(probe[0] + .04 * dx, probe[1] - .04 * dy));
