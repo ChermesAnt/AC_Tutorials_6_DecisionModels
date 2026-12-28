@@ -125,15 +125,10 @@ h1 span { color: var(--cp-accent); display: block; }
 .scene { margin: auto; width: 100%; max-width: 820px; text-align: center; }
 .scene svg { overflow: visible; stroke: var(--cp-text); stroke-width: 1.7; fill: none; stroke-linecap: round; stroke-linejoin: round; }
 .scene text { font: 600 17px "Segoe UI", Aptos, Calibri, sans-serif; fill: var(--cp-text); stroke: none; text-anchor: middle; }
-.scene .road { stroke: var(--cp-border-strong); stroke-dasharray: 4 6; stroke-width: 2; }
-.scene .wash { fill: var(--cp-highlight); stroke: none; }
-.scene .ink { stroke: var(--cp-accent); }
-.scene .trace { stroke-width: 3.5; stroke-dasharray: 1; animation: draw .8s ease-out both; }
 .scene figcaption { display: grid; justify-items: center; gap: 12px; margin-top: 8px; }
 .scene figcaption p { min-height: 3.1em; max-width: 60ch; }
 .choice { display: inline-flex; padding: 3px; background: var(--cp-surface); border: 1px solid var(--cp-border); border-radius: 13px; gap: 4px; }
 .choice button { min-width: 0; font-size: 16px; line-height: 1.25; border: 0; }
-@keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 @keyframes arrive { from { opacity: .25; transform: translateY(-5px); } }
 details { border-top: 1px solid var(--cp-border); scroll-margin-top: 12px; }
 details:last-of-type { border-bottom: 1px solid var(--cp-border); }
@@ -231,6 +226,7 @@ thead th { font-size: 14px; color: var(--cp-text-muted); font-weight: 600; }
 @media (max-width: 900px) and (min-width: 721px), (max-width: 520px) {
   .scene button { padding: 8px 6px; font-size: 14px; }
   .scene text { font-size: 20px; }
+  .scene :is(.team, .hush) { font-size: 18px; }
   .scene figcaption p { min-height: 4.65em; }
 }
 @media (max-width: 410px) {
@@ -254,9 +250,9 @@ html {
   --role-good: var(--cp-success);
   --role-good-text: color-mix(in srgb, var(--cp-success) 65%, var(--cp-text));
   --role-good-soft: color-mix(in srgb, var(--cp-success) 14%, transparent);
-  --role-second: color-mix(in srgb, var(--cp-link) 50%, var(--cp-accent));
+  --role-second: #a3159a;
 }
-html[data-theme="dark"] { --role-error-ink: var(--cp-surface); }
+html[data-theme="dark"] { --role-error-ink: var(--cp-surface); --role-second: #dc6be8; }
 .blue { color: var(--role-fact-text); }
 .amber { color: var(--role-error-text); }
 .green { color: var(--role-good-text); }
@@ -379,18 +375,10 @@ html[data-theme="light"] .word:is(.amber, .green) + .on-word { fill: var(--cp-te
 .key .stuck::before { background: var(--cp-border-strong); }
 .key .paid::before { background: var(--role-error-fill); }
 /* Cover */
-.scene .panel { fill: var(--cp-surface); stroke: var(--cp-border-strong); }
 .scene .fill-blue { fill: var(--role-fact); stroke: none; }
-.scene .fill-rose { fill: var(--cp-accent); stroke: none; }
 .scene .fill-amber { fill: var(--role-error-fill); stroke: none; }
 .scene .fill-green { fill: var(--role-good); stroke: none; }
-.scene .line-blue { stroke: var(--role-fact); stroke-width: 3; }
-.scene .line-rose { stroke: var(--cp-accent); stroke-width: 3; }
-.scene .line-amber { stroke: var(--role-error); stroke-width: 3; }
-.scene .soft-blue { fill: var(--role-fact-soft); stroke: none; }
 .scene .soft-rose { fill: var(--cp-accent-soft); stroke: var(--cp-accent); stroke-width: 2; }
-.scene .soft-line { fill: var(--track); stroke: none; }
-.scene .faded { opacity: .55; }
 .scene .flow { stroke: var(--cp-text-muted); stroke-width: 2; }
 @media (max-width: 480px) {
   th, td { padding: 7px 4px; font-size: 14px; }
@@ -409,10 +397,22 @@ html[data-theme="light"] .word:is(.amber, .green) + .on-word { fill: var(--cp-te
   .phases li + li::before { content: none; }
 }
 /* The desks: each class keeps its color through the whole tutorial. */
-.region { shape-rendering: crispEdges; }
-.region.blue { fill: var(--role-fact); }
-.region.amber { fill: var(--role-error-fill); }
-.region.violet { fill: var(--role-second); }
+/* A slider that shows its stops. Each stop is as wide as the thumb, so their centers line up. */
+.stops { position: relative; display: block; margin-top: 4px; padding-bottom: 20px; }
+.stops::before { content: ""; position: absolute; left: 10px; right: 10px; top: 13px; height: 2px; background: var(--cp-border-strong); }
+.stops > span { position: absolute; inset: 0; display: flex; justify-content: space-between; }
+.stops i { width: 20px; padding-top: 28px; text-align: center; font: 14px "Segoe UI", Aptos, Calibri, sans-serif; line-height: 20px; color: var(--cp-text-muted); cursor: pointer; white-space: nowrap; position: relative; }
+.stops i::before { content: ""; position: absolute; left: 5px; top: 9px; width: 10px; height: 10px; box-sizing: border-box; border: 2px solid var(--cp-border-strong); border-radius: 50%; background: var(--cp-surface); }
+.stops i.on { color: var(--cp-accent); font-weight: 700; }
+.lab .stops input[type="range"] { appearance: none; -webkit-appearance: none; position: relative; margin: 0; background: none; }
+.stops input::-webkit-slider-runnable-track { height: 28px; background: none; }
+.stops input::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; margin-top: 4px; border: 0; border-radius: 50%; background: var(--cp-accent); }
+.stops input::-moz-range-track { background: none; }
+.stops input::-moz-range-thumb { width: 20px; height: 20px; border: 0; border-radius: 50%; background: var(--cp-accent); }
+.blend { position: relative; }
+.blend canvas { position: absolute; }
+.blend svg { position: relative; }
+.border { fill: none; stroke: var(--cp-surface); stroke-width: 1.5; stroke-linecap: round; opacity: .8; }
 .cell { stroke: var(--cp-surface); stroke-width: 1; }
 .cell.plus { fill: var(--role-fact); }
 .cell.minus { fill: var(--role-error-fill); }
@@ -436,11 +436,28 @@ html[data-theme="light"] .word:is(.amber, .green) + .on-word { fill: var(--cp-te
 .key .right::before, .key .wrong::before, .key .passed::before { width: 10px; height: 10px; border: 0; border-radius: 50%; background: var(--role-good); }
 .key .wrong::before { background: var(--role-error-fill); }
 .key .passed::before { background: var(--cp-border-strong); }
+.key .lead { flex-basis: 100%; }
+.key .above::before, .key .below::before { width: 12px; height: 12px; border: 0; border-radius: 3px; background: var(--role-fact); }
+.key .below::before { background: var(--role-error-fill); }
 .key .bikes::before { border-color: var(--role-good); }
 .key .others::before { border-color: var(--cp-text-muted); border-top-style: dashed; }
 .curve.grey { stroke: var(--cp-text-muted); stroke-dasharray: 6 5; }
 /* Cover */
 .scene .fill-violet { fill: var(--role-second); stroke: none; }
+.scene .card { fill: var(--cp-surface); stroke: var(--cp-border-strong); stroke-width: 1.5; }
+.scene .left { text-anchor: start; }
+.scene .team { font-size: 15px; text-anchor: start; }
+.scene .said { font-weight: 400; animation: arrive .4s; }
+.scene .hush { font-size: 15px; font-weight: 400; fill: var(--cp-text-muted); }
+.scene .right { fill: var(--role-good-text); }
+.scene .wrong { fill: var(--role-error-text); }
+.scene .flow, .scene .pick { transition: stroke .3s, opacity .3s; }
+.scene .flow.on { stroke: var(--cp-accent); stroke-width: 3; }
+.scene .pick { fill: var(--cp-accent-soft); stroke: var(--cp-accent); stroke-width: 2; opacity: 0; }
+.scene .pick.on { opacity: 1; }
+.scene .slide { transition: transform .7s ease-in-out, opacity .5s; }
+.scene .slide rect.card { transition: height .7s ease-in-out; }
+.scene .reply { transition: opacity .3s; }
 /* Messages */
 .letter, .quote { margin: 0; font-size: 17px; line-height: 1.45; }
 .letter { display: grid; align-items: center; min-height: 5.4em; padding: 12px 18px; border: 1px solid var(--cp-border-strong); border-radius: 10px; background: var(--cp-surface); font-size: 19px; }
@@ -454,6 +471,7 @@ html[data-theme="light"] .word:is(.amber, .green) + .on-word { fill: var(--cp-te
 .lab input[type="text"] { width: 100%; min-width: 0; min-height: 36px; padding: 6px 10px; border: 1px solid var(--cp-border); border-radius: 8px; background: var(--cp-surface); color: var(--cp-text); font: inherit; font-size: 15px; }
 .lab input[type="text"]:hover { border-color: var(--cp-border-strong); }
 .field { display: grid; gap: 4px; font-size: 14px; color: var(--cp-text-muted); }
+.lab .field { font-size: 15px; }
 .options { display: grid; gap: 10px; }
 .option { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 6fr) 32px; gap: 5px 8px; align-items: center; }
 .option input:first-child { font-weight: 600; }
@@ -583,12 +601,12 @@ footer { margin-top: 8px; }
     <p class="view-hint">No AI slop here, only the good old carbon-based one. Best viewed in full-screen.</p>
   </div>
   <figure class="scene">
-    <svg viewBox="0 0 540 190" role="img" aria-labelledby="coverTitle" aria-describedby="caption">
-      <title id="coverTitle">A message about a bicycle enters a model, which chooses one of several desks</title>
+    <svg viewBox="0 0 540 244" role="img" aria-labelledby="coverTitle" aria-describedby="caption">
+      <title id="coverTitle">Messages from passengers enter a model, which chooses a team for each of them</title>
       <g id="coverArt"></g>
     </svg>
     <figcaption>
-      <div class="choice" id="kind" role="group" aria-label="Kind of classifier"><button>Fixed classes</button><button>Flexible classes</button></div>
+      <div class="row"><div class="choice" id="kind" role="group" aria-label="Kind of classifier"><button>Fixed classes</button><button>Flexible classes</button></div><button class="play" id="playCover">Play</button></div>
       <p id="caption" aria-live="polite"></p>
     </figcaption>
   </figure>
@@ -600,7 +618,7 @@ footer { margin-top: 8px; }
 <div class="lesson">
   <div class="prose">
     <p>“I left my umbrella on the 09:05.” We caught that train at the end of <a href="https://chermesant.github.io/AC_Tutorials_5_Multimodal/#conclusion" target="_blank" rel="noopener">Tutorial&nbsp;5</a>, and now we’re writing to the station. Who should read our message? You knew straight away, and you didn’t have to write an essay about it.</p>
-    <p>Most of the models in this series answer by writing: explanations, tool calls, even mouse clicks. Many everyday jobs need much less. We have a short list of possible answers, and we want the right one. Is this email spam? Which team should handle this complaint? Is it safe to go on?</p>
+    <p>Most of the models in this series answer by writing text, one token at a time. Many everyday jobs need much less. We have a short list of possible answers, and we want the right one. Is this email spam? Which team should handle this complaint? Is this card payment genuine or fraudulent?</p>
     <p>Each possible answer is a <dfn>class</dfn>, its name is a <dfn>label</dfn>, and a model that chooses among classes is a <dfn>classifier</dfn>. We met a small one in <a href="https://chermesant.github.io/AC_Tutorials_2_EncodersDecoders/#classify" target="_blank" rel="noopener">Tutorial&nbsp;2</a>. A good classifier doesn’t only choose. It gives each class a probability, so we also know how sure it is.</p>
     <p>Try the job yourself. The station has three desks: Tickets, Trains and Lost property. Sort the messages, and watch what happens when you get to the last one.</p>
     <p>That last message is the reason for this tutorial. Sections&nbsp;1 to&nbsp;3 build conventional classifiers, whose list of classes is fixed when we train them. Section&nbsp;4 shows what it costs to change the list. From section&nbsp;5 on, we meet <dfn>decision models</dfn>: classifiers that read the list of classes together with the message, so we can write a new list whenever we like.</p>
@@ -618,24 +636,27 @@ footer { margin-top: 8px; }
 </details>
 
 <details id="fixed">
-<summary><span class="index">01</span><span class="topic">Learning to sort</span><span class="subtle">Features, scores and boundaries</span></summary>
+<summary><span class="index">01</span><span class="topic">How a classifier works</span><span class="subtle">Features, scores and boundaries</span></summary>
 <div class="lesson">
   <div class="prose">
-    <p>Put a few hundred sorted messages on a big table, with similar ones close together. You could soon draw lines between the piles. A classifier does the same, with numbers.</p>
-    <p>First, we describe each message with a list of numbers, its <dfn>features</dfn>, and write them as a vector <b><i>h</i></b>. To fit on a page, our diagram starts from only two: how much a message is about money, and how much it’s about time. From these, we compute two more, the square of each number. Real models use hundreds or thousands, and learn them from data.</p>
-    <p>Each class <i>k</i> has its own weights, <b><i>w</i></b><sub><i>k</i></sub>, and one extra number <i>b</i><sub><i>k</i></sub>, the <dfn>bias</dfn>. Together they give the class a score:</p>
-    <div class="formula"><math display="block" aria-label="z k equals w k dot h plus b k"><msub><mi>z</mi><mi>k</mi></msub><mo>=</mo><msub><mi mathvariant="bold-italic">w</mi><mi>k</mi></msub><mo>·</mo><mi mathvariant="bold-italic">h</mi><mo>+</mo><msub><mi>b</mi><mi>k</mi></msub></math></div>
-    <p>The higher the score, the better the match. Just as in <a href="https://chermesant.github.io/AC_Tutorials_1_Attention/#calculation" target="_blank" rel="noopener">Attention</a>, softmax turns the scores into probabilities that add up to 100%:</p>
+    <p>Put a few hundred sorted messages on a big table, with similar ones close together. You could soon draw lines between the piles. Many classifiers do the same, with numbers.</p>
+    <p>First, we describe each message with a list of numbers, its <dfn>features</dfn>, and write them as a vector <b><i>h</i></b>. What the features are, and how many we need, depends on the problem. Real models often use hundreds or thousands, and learn them from data.</p>
+    <p>There are many ways to go from features to a class. A <dfn>decision tree</dfn> asks a series of yes-or-no questions. A <dfn>nearest-neighbor</dfn> classifier looks up the most similar messages and copies their label. Which one works best depends on the data. We’ll use a third way, <dfn>softmax regression</dfn>, because it’s simple, it gives us probabilities, and many neural networks use it as their last step. We’ll meet it again in the next two sections.</p>
+    <p>In softmax regression, each class <i>k</i> has its own weights, <b><i>w</i></b><sub><i>k</i></sub>, and one extra number <i>b</i><sub><i>k</i></sub>, the <dfn>bias</dfn>. Together they give the class a score:</p>
+    <div class="formula"><math display="block" aria-label="z k equals w k dot h plus b k"><msub><mi>z</mi><mi>k</mi></msub><mo>=</mo><msub><mi>&#x1D498;</mi><mi>k</mi></msub><mo>·</mo><mi>&#x1D489;</mi><mo>+</mo><msub><mi>b</mi><mi>k</mi></msub></math></div>
+    <p>We write vectors in bold. Both <b><i>h</i></b> and <b><i>w</i></b><sub><i>k</i></sub> are vectors with <i>d</i> numbers, one for each feature. The dot product multiplies them pair by pair and adds up the results, which leaves a single number, a <dfn>scalar</dfn>. The bias <i>b</i><sub><i>k</i></sub> and the score <i>z</i><sub><i>k</i></sub> are scalars too.</p>
+    <p><strong>For this example only</strong>, we chose four features by hand: how much a message is about money, how much it’s about time, and the squares of those two numbers. So here, <b><i>h</i></b> = (money, time, money², time²) and <i>d</i> = 4. This isn’t a general recipe. Another problem would need other features, and usually many more. The diagram shows only money and time, for simplicity of explanation.</p>
+    <p>The higher the score, the better the match. Just as in <a href="https://chermesant.github.io/AC_Tutorials_1_Attention/#calculation" target="_blank" rel="noopener">Attention</a>, the softmax function turns the scores into probabilities that add up to 100%:</p>
     <div class="formula"><math display="block" aria-label="p k equals e to the z k, divided by the sum over j of e to the z j"><msub><mi>p</mi><mi>k</mi></msub><mo>=</mo><mfrac><msup><mi>e</mi><msub><mi>z</mi><mi>k</mi></msub></msup><mrow><munder><mo>∑</mo><mi>j</mi></munder><msup><mi>e</mi><msub><mi>z</mi><mi>j</mi></msub></msup></mrow></mfrac></math></div>
     <p>To learn the weights, we need <dfn>labeled examples</dfn>: messages that somebody has already sorted. If the right class of an example is <i>c</i>, its loss is −ln <i>p</i><sub><i>c</i></sub>, the cross-entropy. It’s zero when the model is certain and right, and large when it’s confident and wrong. <a href="https://chermesant.github.io/AC_Tutorials_4_ModelTraining/#descent" target="_blank" rel="noopener">Gradient descent</a> then nudges the weights to make the average loss smaller.</p>
-    <p>Press <strong>Play</strong>. The colored regions show which class wins at each point, and the <dfn>decision boundaries</dfn> between them bend until nearly every message is on the right side. With money and time alone, they could only be straight lines. The squares let them curve, although the score is still the same weighted sum. Then drag the question mark. Near a boundary, the probabilities are shared. Far from it, one class takes nearly everything.</p>
-    <p>Notice that every point on the page belongs to one of the three colors, even in the empty corner where we’ve never seen a message. Keep that in mind for section&nbsp;4.</p>
+    <p>Press <strong>Play</strong>. Each class has its own color. The dots show the right answers, so their colors are pure. The background shows what the model thinks: at every point, it mixes the three colors in proportion to their probabilities. The thin lines are the <dfn>decision boundaries</dfn>, where the two most likely classes tie. During training, they bend until nearly every message is on the right side. With money and time alone, they could only be straight lines. In our example, the squares let them curve, although the score is still the same weighted sum. The question mark is a new message, one that nobody has sorted yet. Drag it around to see where the model would send it. Near a boundary, the probabilities are shared and the colors blend. Far from it, one class usually takes nearly everything, and its color is almost pure.</p>
+    <p>Notice that the model has an answer for every point, even in the empty corner where we’ve never seen a message. The color there is almost pure, so the model is sure of itself too. Keep that in mind for section&nbsp;4.</p>
     <p>A few numbers were enough here because we chose them well. <a href="#pictures">Where do features come from when the input is a picture?</a></p>
   </div>
   <div class="lab">
     <h3>Draw the boundaries</h3>
-    <p class="hint">Each dot is a message that somebody has sorted. Press Play to train, then drag the question mark.</p>
-    <div><svg class="plot live anywhere" id="plane" tabindex="0" role="application" aria-label="Messages placed by how much they are about money and about time, with the region won by each class. Use the arrow keys to move the question mark."><g></g></svg></div>
+    <p class="hint">Each dot is a message that somebody has sorted. The background mixes the three colors by probability. Press Play to train, then drag the question mark, a new message.</p>
+    <div class="blend"><canvas id="blend" aria-hidden="true"></canvas><svg class="plot live anywhere" id="plane" tabindex="0" role="application" aria-label="Messages placed by how much they are about money and about time. The background mixes the colors of the three classes in proportion to their probabilities, and lines mark the boundaries. Use the arrow keys to move the question mark."><g></g></svg></div>
     <output id="planeNote"></output>
     <div class="row"><button class="primary" id="stepPlane">One step</button><button class="play" id="playPlane">Play</button><button class="plain" id="resetPlane">Reset</button></div>
   </div>
@@ -643,7 +664,7 @@ footer { margin-top: 8px; }
 </details>
 
 <details id="pictures">
-<summary><span class="index">02</span><span class="topic">Classifying pictures</span><span class="subtle">Convolutional neural networks</span></summary>
+<summary><span class="index">02</span><span class="topic">Classifying pictures</span><span class="subtle">Features from a convolutional neural network</span></summary>
 <div class="lesson">
   <div class="prose">
     <p>Look at a photo through a small hole in a sheet of paper, and slide the paper around. You see an edge here, a corner there. From many such glimpses, you can work out what the photo shows.</p>
@@ -670,13 +691,13 @@ footer { margin-top: 8px; }
 </details>
 
 <details id="language">
-<summary><span class="index">03</span><span class="topic">Classifying text</span><span class="subtle">A small language model with its own head</span></summary>
+<summary><span class="index">03</span><span class="topic">Classifying text</span><span class="subtle">Features from a small language model</span></summary>
 <div class="lesson">
   <div class="prose">
     <p>A new clerk joins the help desk. She already speaks the language, so nobody has to teach her what an umbrella is. All she has to learn is which desk does what.</p>
-    <p>We can give a classifier the same head start. A <dfn>small language model</dfn>, or SLM, has already learned from large amounts of text, and it’s small enough to run cheaply. BERT is a classic example. It’s an <a href="https://chermesant.github.io/AC_Tutorials_2_EncodersDecoders/" target="_blank" rel="noopener">encoder</a>, so each word looks at all the others, and it returns a vector <b><i>h</i></b> that sums up the whole message <a class="cite" href="#ref-bert">(Devlin et al., 2019)</a>.</p>
-    <p>On top, we add a new classification head: a matrix <i>W</i> with one row for each class.</p>
-    <div class="formula"><math display="block" aria-label="p equals softmax of W h"><mi mathvariant="bold-italic">p</mi><mo>=</mo><mtext>softmax</mtext><mo stretchy="false">(</mo><mi>W</mi><mspace width=".1em"/><mi mathvariant="bold-italic">h</mi><mo stretchy="false">)</mo></math></div>
+    <p>We can give a classifier the same head start. In section&nbsp;1, we chose the features of each message by hand. Now a language model will work them out from the words. A <dfn>small language model</dfn>, or SLM, has already learned from large amounts of text, and it’s small enough to run cheaply. BERT is a classic example. It’s an <a href="https://chermesant.github.io/AC_Tutorials_2_EncodersDecoders/" target="_blank" rel="noopener">encoder</a>, so each word looks at all the others, and it returns a vector <b><i>h</i></b> that sums up the whole message <a class="cite" href="#ref-bert">(Devlin et al., 2019)</a>.</p>
+    <p>On top, we add a new classification head: a matrix <i>W</i> with one row for each class and one column for each number in <b><i>h</i></b>. With <i>K</i> classes and <i>d</i> features, that’s <i>K</i> × <i>d</i> weights. The result, <b><i>p</i></b>, is a vector with <i>K</i> probabilities, one for each class. To keep the formula short, we leave out the biases.</p>
+    <div class="formula"><math display="block" aria-label="p equals softmax of W h"><mi>&#x1D491;</mi><mo>=</mo><mtext>softmax</mtext><mo stretchy="false">(</mo><mi>W</mi><mspace width=".1em"/><mi>&#x1D489;</mi><mo stretchy="false">)</mo></math></div>
     <p>The language model comes ready-made, but the head doesn’t. It starts with random weights and means nothing until we train it on our own labeled messages, often together with the rest of the model. This is <a href="https://chermesant.github.io/AC_Tutorials_4_ModelTraining/#tuning" target="_blank" rel="noopener">fine-tuning</a>, a common way to build text classifiers since 2018. The result can be fast and accurate, but its head was made to measure for one job.</p>
     <p>In the diagram, each row of <i>W</i> is a class. Click a row to see how its score is made: we multiply it by <b><i>h</i></b>, cell by cell, and add up the products.</p>
     <p>Now choose the message about the bicycle. In the column for bikes, <i>W</i> is zero in every row, because no message in training mentioned one. The head can’t see that part of the message at all. It only notices “train”, so it answers “Trains”, and sounds quite sure.</p>
@@ -687,7 +708,8 @@ footer { margin-top: 8px; }
     <h3>One row of weights for each class</h3>
     <div class="choice" id="letters" role="group" aria-label="Message"><button>Hat</button><button>Money</button><button>Delay</button><button>Bicycle</button></div>
     <p class="quote" id="letterText"></p>
-    <div><svg class="plot live" id="head" tabindex="0" role="application" aria-label="The vector of the message, the matrix W with a row for each class, and the probability of each class. Use the up and down arrow keys to choose a row."><g></g></svg></div>
+    <div><svg class="plot live" id="head" tabindex="0" role="application" aria-label="The vector of the message, the matrix W with a row for each class, and the probability of each class. Use the up and down arrow keys to choose a row. Blue squares are positive numbers, orange squares are negative, and stronger colors are further from zero."><g></g></svg></div>
+    <p class="key"><span class="plainkey">Each square is one number:</span><span class="above">positive</span><span class="below">negative</span><span class="plainkey">fainter = closer to zero</span></p>
     <output id="headNote"></output>
   </div>
 </div>
@@ -712,14 +734,14 @@ footer { margin-top: 8px; }
   </div>
   <div class="lab">
     <h3>Teach the classifier a fourth class</h3>
-    <p class="hint">Move the slider, or drag across the chart.</p>
+    <p class="hint">Move the slider from stop to stop, or drag across the chart.</p>
     <div class="pair">
-      <div><svg class="plot live" id="rows" role="img" aria-label="The matrix W, with a row for each class"><g></g></svg></div>
+      <div><svg class="plot live" id="rows" role="img" aria-label="The matrix W, with a row of twelve weights for each class. Blue squares are positive weights, orange squares are negative, and stronger colors are further from zero."><g></g></svg><p class="key"><span class="plainkey lead">Each square is one weight in <i>W</i>.</span><span class="above">positive</span><span class="below">negative</span><span class="plainkey">fainter = closer to zero</span></p></div>
       <div><svg class="plot live anywhere" id="learning" role="img" aria-label="Share of messages sent to the right desk, against the number of labeled examples of the new class"><g></g></svg></div>
     </div>
     <p class="key"><span class="bikes">bicycle messages</span><span class="others">all other messages</span></p>
     <output id="newNote"></output>
-    <label>Labeled messages about bicycles: <strong id="exampleValue"></strong><input type="range" id="examples" min="0" max="7" step="1" value="0"></label>
+    <label>Labeled messages about bicycles: <strong id="exampleValue"></strong><span class="stops"><span id="exampleStops" aria-hidden="true"></span><input type="range" id="examples" min="0" max="7" step="1" value="0"></span></label>
   </div>
 </div>
 </details>
@@ -729,9 +751,18 @@ footer { margin-top: 8px; }
 <div class="lesson">
   <div class="prose">
     <p>Tell our new clerk, “From today, there’s a Bicycles desk, for people who want to bring a bike.” She needs one sentence, not fifty examples. She understands the words.</p>
-    <p>A <dfn>decision model</dfn> works in the same way. We give it three things, all in plain text: what it should judge (the <dfn>state</dfn>), a <dfn>question</dfn>, and the possible answers, or <dfn>options</dfn>. It returns a probability for each option. The options play the part of the classes, but they’re now part of the input, not part of the weights.</p>
+    <p>A <dfn>decision model</dfn> works in the same way. We give it three things, all in plain text:</p>
+    <ul>
+      <li>The <dfn>state</dfn> is the situation to judge: everything the model should know before it answers. Here, it’s the passenger’s message: “Can I bring my bicycle on the train?”</li>
+      <li>The <dfn>question</dfn> says what we want to know about the state: “Which desk should answer this message?”</li>
+      <li>The <dfn>options</dfn> are the possible answers. Each has a name and, if we like, a short description: “Tickets: prices, payments and refunds”, “Trains: delays, platforms and timetables”, “Bicycles: taking a bike on a train”.</li>
+    </ul>
+    <p>The model returns a probability for each option, and together they add up to 100%.</p>
+    <p>The state doesn’t have to be a single message. Take an assistant that helps people plan trips. The state could be the whole conversation so far, the question “What should the assistant do next?”, and the options “search for trains”, “book a seat” and “ask for the travel date”.</p>
+    <p>The options play the part of the classes, but they’re now part of the input, not part of the weights.</p>
     <div class="formula"><math display="block" aria-label="p k equals softmax over k of the score of state, question and option k"><msub><mi>p</mi><mi>k</mi></msub><mo>=</mo><msub><mtext>softmax</mtext><mi>k</mi></msub><mspace width=".15em"/><mtext>score</mtext><mo stretchy="false">(</mo><mtext>state</mtext><mo>,</mo><mspace width=".25em"/><mtext>question</mtext><mo>,</mo><mspace width=".25em"/><msub><mtext>option</mtext><mi>k</mi></msub><mo stretchy="false">)</mo></math></div>
-    <p>Compare this with section&nbsp;3. There, class <i>k</i> had its own row of weights. Here, a single scoring function serves every option, whatever it says and however many there are. That’s why the list can change from one question to the next.</p>
+    <p><strong>So we can change the set of classes whenever we like, without retraining the model.</strong> To add, remove or reword a class, we just edit the text we send. We can do this at <dfn>inference time</dfn>, when the trained model is already in use, and even give it a different list with every message. The weights stay exactly as they are.</p>
+    <p>Compare this with section&nbsp;3. There, class <i>k</i> had its own row of weights. Here, a single scoring function serves every option, whatever it says and however many there are. That’s why a new class doesn’t need new weights.</p>
     <p>Choose the bicycle message, then press <strong>Add an option</strong>. No labels, no training, and the message goes to the right desk. Rewrite the options, delete some, or change the question altogether. The same model answers them all.</p>
     <p>The idea has a history. In 2019, researchers turned each label into a sentence, such as “This text is about sports”, and asked a language model whether the text supported it <a class="cite" href="#ref-zero">(Yin et al., 2019)</a>. CLIP did the same for pictures, by comparing them with captions, as we saw in <a href="https://chermesant.github.io/AC_Tutorials_5_Multimodal/#matching" target="_blank" rel="noopener">Tutorial&nbsp;5</a>. Both are <dfn>zero-shot classification</dfn>: the model chooses among classes without having seen a single labeled example of them.</p>
     <p>The name “decision model” dates from the autumn of 2026, when TypeSafe’s Jev <a class="cite" href="#ref-jev">(Almeida, 2026)</a> and then many open models offered this as a general tool: any state, several kinds of question, and a probability for every answer <a class="cite" href="#ref-hf">(Gosthipaty et al., 2026)</a>.</p>
@@ -740,11 +771,10 @@ footer { margin-top: 8px; }
   </div>
   <div class="lab">
     <h3>Write your own classes</h3>
-    <div class="spread">
-      <div class="choice" id="notes" role="group" aria-label="Message"><button>Umbrella</button><button>Bicycle</button><button>Ice</button><button>Thanks</button></div>
-      <div class="choice" id="asks" role="group" aria-label="Question"><button>Which desk?</button><button>What mood?</button><button>Who should go?</button></div>
-    </div>
-    <label class="field">Message<input type="text" id="message" maxlength="120" autocomplete="off" spellcheck="false"></label>
+    <div class="choice" id="notes" role="group" aria-label="Message"><button>Umbrella</button><button>Bicycle</button><button>Ice</button><button>Thanks</button></div>
+    <label class="field">State: the message<input type="text" id="message" maxlength="120" autocomplete="off" spellcheck="false"></label>
+    <div class="field">Question<div class="choice" id="asks" role="group" aria-label="Question"><button>Which desk?</button><button>What mood?</button><button>Who should go?</button></div></div>
+    <div class="field">Options: the possible answers</div>
     <div class="options" id="options" role="group" aria-label="Options"></div>
     <output id="optionNote" aria-live="polite"></output>
     <div class="row"><button class="primary" id="addOption">Add an option</button><button class="plain" id="resetOptions">Reset</button></div>
@@ -760,7 +790,7 @@ footer { margin-top: 8px; }
     <p>That going back and forth is a job for Attention, and it’s why decision models are built on Transformers. A CNN looks for the patterns it was trained on, and has nowhere to put a list of options. A small language model with its own head can read the message, but its classes are rows of numbers. A Transformer accepts any sequence of tokens, so we can place the options right next to the message:</p>
     <div class="formula"><math display="block" aria-label="Input equals state, question, option 1 to option K"><mo stretchy="false">[</mo><mtext>state</mtext><mo>,</mo><mspace width=".3em"/><mtext>question</mtext><mo>,</mo><mspace width=".3em"/><msub><mtext>option</mtext><mn>1</mn></msub><mo>,</mo><mo>…</mo><mo>,</mo><msub><mtext>option</mtext><mi>K</mi></msub><mo stretchy="false">]</mo></math></div>
     <p>The tokens of each option attend to those of the message and collect the evidence that matters to them. After the last layer, option <i>k</i> has a vector <b><i>h</i></b><sub><i>k</i></sub> that says how well it fits this message. One small <dfn>scoring head</dfn>, shared by all the options, turns each vector into a score, and softmax does the rest:</p>
-    <div class="formula"><math display="block" aria-label="z k equals w dot h k"><msub><mi>z</mi><mi>k</mi></msub><mo>=</mo><mi mathvariant="bold-italic">w</mi><mo>·</mo><msub><mi mathvariant="bold-italic">h</mi><mi>k</mi></msub></math></div>
+    <div class="formula"><math display="block" aria-label="z k equals w dot h k"><msub><mi>z</mi><mi>k</mi></msub><mo>=</mo><mi>&#x1D498;</mi><mo>·</mo><msub><mi>&#x1D489;</mi><mi>k</mi></msub></math></div>
     <p>Look closely at this formula. In section&nbsp;1, the weights had the index <i>k</i> and the message vector didn’t. Now it’s the other way around. There’s one <b><i>w</i></b> for all options, so adding an option adds tokens, not weights.</p>
     <p>Click the options to see where each of them looks. “Lost property” looks at “left” and “umbrella”. “Tickets” finds nothing of interest and spreads its Attention evenly, so it gets a low score. Then choose the bicycle message and add the fourth option.</p>
     <p>The Transformer isn’t trained from scratch. We take a pretrained language model and fine-tune it on a wide variety of questions, each with its own list of options, using cross-entropy. Because the list keeps changing, the model can’t memorize the classes and has to learn to read them. Clef, an open model from Cloudflare, keeps the weights of a 27-billion-parameter language model frozen and trains only small additions to them, plus the part that scores the options <a class="cite" href="#ref-clef">(Cloudflare, 2026)</a>. Others start from a small encoder. GLiClass, an earlier relative, also reads the labels and the text together <a class="cite" href="#ref-gliclass">(Stepanov et al., 2025)</a>.</p>
@@ -1264,25 +1294,80 @@ function bars(list, x, y, w, {gap = 27, room = 112, tall = 14} = {}) {
   }).join('');
 }
 
-/* Cover: the classes sit in the model, or in its input. */
+/* Cover: the list of teams sits in the model, or in its input. */
 {
-  const bicycle = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wBDAAYEBQUFBAYFBQUHBgYHCQ8KCQgICRMNDgsPFhMXFxYTFRUYGyMeGBohGhUVHikfISQlJygnGB0rLismLiMmJyb/2wBDAQYHBwkICRIKChImGRUZJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJib/wAARCAERAboDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwD6dVgwyKUVS0ws0CsxzxV2rIFopKKAFpKKKACiiigAooooAKKKSgBaKKM0AFJRRQAtFIaKACiiigAoNJS0AJS0lLQAd6KKKACiiigApKWigBKKWigBBQaWigBKSlqNpPmdIgJZIwC6KwyuemfrQA8UVnf21ZR6lBpl0Ta3lwCYopOr49K0iKbTW4k09hKWjFFIYlGKXFFACYopaSgAooFLQAlLSUtABRRRQAUUUUAFIaWkNACUmKWkpgQ2ETxxKGq3TgKMUgsNpaKKBhRRRQIKQ0tFACUtFFACUUtJQAUlLRQAlFLRQAlFLSUAFFFFABRRRQAUlLRQAlLRRQAUUlLQAUUUUAIxABJOABkk1hXfjDwvagmXXLU+0bFz+ma0dct7i70XULWzl8q5mt3SJz/C5U4/Wvlefwj8S9Tun+y+GL0Q7iFZ1WIdefvEVnOTi7JG9KEZJuTse/XXxO8KwcJLdXB/6Zw/4mqEvxY0cKWj0jUGUfxMFUfzrxi3+EnxRuHBNnb2o9Zb5Bj/AL5yal1H4R+IdPRD4h8Z6Npav0TzJZnP4ACp5p9jXkorqelWvxgFzr1nYDTreK3nkWN5HnCkB2wGBPp6YrA1xvEOhXYgjurrXzenF3qMdwgiAxgZCPuHGAQVPI4PNeReMvDcXhmSznOrDVmhbaklpGybHB3DIPTJ4/A16v8ADDRtc8SeEW1CTSbmHWEmLQ315cPAjeiiMhgwx/Ft71abcddzCXKpXjsbPgq1j8QapBcatJcWa6bKgja4adS+05UIzrsKnAz82fbvXtZPOTXjV14P8a6XZT3R1bTzZqv7y0kuXcSEnBG4ouOvv7Ck8LeKtc02aTR4pbVRDLskttYlkzaN6LIoJZD2yOMg9M01ZIh6nsuaK58a1q9mM6z4dljiH3rnTZxdoo9SuFkA+imtixu7W/tI7uyuY7m3k+7LE25TVElikoooAKKQ0CgBaSiigBaKTFLQAUUUUAFFFFABSGlpKAENFFLQIV32015gFzVe6kIqm8xI20izWilVh1qTrWTbyFWwavGYBetAixSVRN2AeTR9rB6UAXqKhhk3Cpc0wFopDRQIKM0gpaACiikpAKaM0lc74o8UWejK8ZlHnLjcQu/YSOMgfUUNpK7KjFydkdHSV5K3xJ1JFuJBPpdxFDjiN8O30XnNMT4rTMmfKiU+jp/galTg+pt9Wq9j12ivF7v4vahCDstbE+mc8/rWPN8ZfEEr+XbwWaMem2Ld/M0c8e4/q1TsfQFG0nsTXgM3jjxzMgebUUslbkYVF/pWJqHjDXVG648TXbse0cjAVMqsYlxwkn1Ppnae4NJXzNoHivWb+9eK28UXNm0UTS77iYhW29u/J7CvZPhX4m1DxLo1wdThYz2kvli7VNqXCnoR23DoQKI1FLREVaDpq9ztaKKK1OYKKKKAClpKKAFoPrSZozQBjeJLy7jW203S5o4NRv5NkUsqFljQDLvx3A6A9zVbRPCGlaZcG+nD6nqTHc15efO2f9kdF/n710WaSlYdwdEk++iP/vKDS5J6nP1pO9R3Lyx200kEYlmSNmRCcbmAJA/E0xGP4ue0trS3vr2aQR2svmLbJjFy+0hVIPoSDx6V4fYm+8SeMROIZEu2fcfKG9GwCoPHXAJ4/DpXf2NzH4u1/TYLqSURJa+a8TE5bgFwT6klV47Zx1rtNP8ADekadq8+qWVqLeaZAhjTAjT1KqBxnv8A/XpFbI07CAWdlb2okaTyIlj3seW2gDP6VyesSL4X8XafqUOItM16f7HfRDhFuSMxzAdi2CrevFdl2rifjJCZPAN3KvEttc208Z9GEyj+ppok7c8daSobOf7VZW11/wA94Uk/76UH+tTUABIFAOaZJ0pY/u0AOooooAWikooAWik/GigBaKKSgBaSgnAqHzl3YzQBLRmkJ4zUe+gCK9XjNZhkAYGp7i93LgVlu5L07Bc0POGeKmWUkcmssOSwGatByFosFySc88VEkhBqKSQmqxlYEijlFc6C1mU8Zq+rAjOa5uzZz82a1Ip2xT5QuaOR60cVSMpHOaaZ2o5WFzQpKpC5xSm5pcrC6LgNGapfaDS+cTRysLlzIrz74r+EPD+s6XJqdzo+oTaou1I7rRkzdAe/IDKPfOO1dqZTWL4viuL7QLm2t7Oa+lbG2CG8NqzHP/PQEYHqO9JxutRqVnofKUf2+18V3OnNqmn25iISH+0jLHMSD3VEZmJ6eldd4l0DxDaRp9p0aaKZo9/7vDh1xncuPvDHJ7juBVO51q+0TxjLPPqGr2MUzD93YvDC3AIYF5AeRgjJPYetetDx63iiwjtdA8Eav4iswi5vbmVLWMSAdRIed4P8S456VzuhF7aHZDF1IPXVHzPeNO02WJ61Y0+SSGUMWJxXofjbw1rzXiXmv2Cab5wPllJkuZJACOHkUKC3PUjOByTWJ4a8HXeteJY9KhvYbCKVT5N1NC8ySMBkpxjacAkZPOKyhTlGVjoliYSjfYz7m+u2QyO+yFepY4A+ua6XQ/h14x1+FbmHSvs9tIMpLfSiAMPUKQWI/CvWvCHwy0Hw9dR6heSSa1qUfMc12gEcJ9Y4hwD/ALRyfcV3pndj6mt/q/NrI53jGtIHlvgL4P2Vp9ol8WWqXcwZREkU5EZ67uhBI6dcd+K9etYYLS2itrWGOCCFQkcUa7VRR0AA6VXEzYoEpFaxpqOyOadWU3eTLpcCo2mUGqhkYnrUbt+dXYzuXzMuM1F9oBaqh3EdabtI70+UVy99oANBuV9aotnFMwaOULmkk4Y1KHU96ykLA08O2etDiFzT3D1pN4B61miR93JpWc5zmlyjuXXlwetAmww55qjuJ5zSg07CucXp+NF8WXVqFCxQXImjP/TGXg/lu/8AHK9EL4ODXn3iwqPE2nkxSgS2siO6chlBxj1yAzfnWn4d1me4vrvR72bzbu2+aNxFtLxcAM2CQDk4xweM0rdB36nX7xXH/FiVB4Mmhb/lvcwJ+AcOf0Q10JkOOtcB8Vbh7pLPSoslvKlnYehfFtH/AOPXDH/gJosFzvNBYxaDpcb8MtnCCD6+WtXklBOM1QYiP92v3U+VfoOlNEpB4p8ormhNIo4zTo3Xb1rMdyTyaQSuOAeKfLoHMaTTKD1pRMM9azgxI5NOJIGc1Nhov+cueTSGdc9aypJeevNV3lY96zci7GyLgNJtBqZ5Aq5rmorho5utaD3BdOtUiS694g70LeKeprDmk2nrUXn89aAubs92DwpqpHORMCTVFZM854pfMy4xQlqFze89SvWm+YPWswS4Wk88+tVYVyuyvtzTorZnXcetXGTjFKuVGKjmZVilDA3nYbpVrygH9qeODnHNLz1wafOxWIJYhniqs1sSDitHHfFIenSjnYuUbZxBYgDV6NExVRelSDPqaOcOUtbU7mjZHmq+P9qnBD/eo5h2J/Lj9qBGnbFQ+Wf7xo2kfxGncVify0oEaetV/nzgGnoH9aYWJvKWlEYByOopAxAo3mjUDkLX4Y+CLfV7jVv7CiuLu4laVmunaZQxOThWJA5PTFdckEaRrGiqqKMKqjAUegHajcfWjcfWgCvqGmWOo25tr63SeInO1x0PqD2NcXe6VBo/iCa1sIRDBc2yXEKZLYkiOcDOf7o/76Nd4G965zxmrRR6fqaDLWdyA3+6/H8wtLrcfkb0aRzxJNGfkkUMp9iMini3UVQ0OT/QfIDZ+zOYwf8AZ6r/AOOkVo7veqdyQ8laPKFG73pc0hh5K00wLS5NGT60agJ5S0eStLmkzQAnkijyVpSfekz70AHkrS+Sooz70hagBfJWk8lfajNGaBB5K+1J5S0ZNVtSv7XTLCa/vplht4F3OzH9B6k9hTDQ80/aGsJ4vBw1rTr6e0u7WZI3EczKJYmJ3LjOM9Dn2rzH4Ga49l8QNPFxIfL1WFtPmBOMyL80bH3+7+Zqn8SPHWp+LtfitNOjlkkMnk2FlENzKW46d5D3Pb+XFaRPe6Jq/myQtDqGm3SyNC/WOWJvmU/l+lLqc0pNu/RH3IIQxA7muAMaatrNlqRO6HVNXjjtMfxWlmkj7vo0oZvoVrb1fU/7YsNP07SJiJddh81pozzbWhA8yT2JDBF/2mz/AAmiWGFPGui2VtGsVtpulXEkcS9EDPFEoH0VWFB0nRGFO9NMMYpeaTbmmAzy4yad5MdKqKDmnYHrRdhZFaUbfu0sQ3LzU5VTSgKKQyjJD8+RVeSFt+AODWsQtNIXPSpauNWRkmxJ+bJzSrDIPlya1eM07anoKNQ0Mea0Zh1NU3s5PeuhIFM2LTVw0MqGDbHg9ab5LBwe1a+1fSkwmelGoaGbIhI4zUWyT3rYKr6U3anpRqGhZaJfSk8palJpuRQAwRrnpThGvpS5FLmgBhjWm+UvTFc18RfFEfhnw5d3UV1BHqXkO9nFNGziRl7EL27Z6Zrwux8UeOvE9pe6hN42bTbeysHvruSOEpHAgO1Y1UAFnLcZ6DHfNK6CalBJtb7H04kGf4D+VP8As5x90/lXzpoXw/8Ailren2Opy+L57KK9AkEc92/mxRkZVnCjGTx8oORnmutPwg1sqMfFDXFbAz8pIz/33T0I5pdj1prds8K35U5IWH8J/KvIW+EfiUDCfFPVh/vQZ/8AZ6ZJ8JfFEabm+K2oov8AeeDA/PfRoHNLsezeSf7p/KkMJ7qfyrwO48EX9oXWb45ujKcbQSxB9wJDVKTw9eIfl+OVx+NrMR/6FVKL7Gftbb2+8+iPKx/CfypdhHY186pouo71Rfjsisx2r5kEi5P4tW1Z+BvGl0M2HxmguiR8qoCSfyelZ9Rqpfb8z2/bRsFeKjwl8arNBjxVbX+1SfLW7kjdjjopK4ye2ePWqvgTUfidrUF/Np3iq0ubixcB9O1GIpIynoQ/zKDkMpyOCpB9aB87Ts0e6baNgrzzwz8SYpL99D8XWT6Hq8XB85diMPU8nAP94EofUdK9D3AgEEEEZBByCKRakmJtFcf8UdXk0jw1cn7BPPDLC26eKPzBG4I2gqOck9//ANVdg7oilnYKoGSScAV458WvHcVtctptkZJplbyLZIl3NJMwIYoO7YOxT2y7f3aBSlyq5R+FXxAk1bxNpVndSyEahDLbOdoSNpUAeMhexK8Zr3LaMV8TwX2r6Brt2NQgWx1PQr2O5FrERhGjYbkXHYqw59q+0NOvoNS0611G2OYLuFJ4/wDdYAj+dO9yKcm7pljaKTaKXNGaRqJtpdtGfelyKAE2Ck2ilJpM0AG0UbBS7hSZpgGyjYKN1AajUA2CjYKTdVTVtTstJsJL+/mEUEY5J6sfQDuaBDtTvLPS7GW+vp1ht4hlmPf2Hqa+bfHfjDW/iB4kh8OeHbaSXe5WC3Q8Ljq7HoMdSx4XtzTfGnizxD8SPE0Xh3w9Az72IijRsJEv8Tu3YDu34Dmvafhl4C03wLpbxQyC81K5AN3esgUtj+BB/CgPQd+ppGXx+hT+Gvwt0XwYsd/JjUdfaMrLfSciMn7yxD+Eds9T+OK8W/aB0NNG+JMmoIu2DWIFusL08wfJJ+eAfxr6Z13WbDQtLm1PUpvLt4h0HLO3ZVHcmvkv4n+OJfEmsm8nESMp8uGI4ZYE/uD+8e7H1/QYVLWsezfs5ahb33h+/tmTN/p7x27SFiS0ADGIc9ACX6fWvQIonPj68lZG2DSIUVscZ86QkfX7v6V88/s967JY+PI4GjY22oWzW07gHajr8yMx7dMZPrXvzah/xcP+z08xCtmDKGX5XBDFSp79x2wQaLlU3eJ0uwUbBQaM0zQNgo8sUZo+b0NAB5Yo2CjNG6gA2CjyxRmjdQAmwUuwUbqM0wE2CjYKN3NBagBCgpmwZpxam7+aBC7BSbBTg1GRQAhjnPpTfLn9vzqDfc/3qBJcZ+9WN2a2RY8ub0H50pim9vzqDfcD+KnB5z1Y0XYWR4n+0v5sC6PIXWMPBcJuY9eVOP1rxDw5fXQ0jV9LiZ2h1O2W3lbblQwYOik9ssoH5jvX2jqNjaanD5Go2dveR4I2zxBwMjBxkccelea+MtK+H3hDQrrR4PDoS51eAxGPT4szbQQRIZGOFCsAwyeSBgGpimm33NcTUVSlCNrcqa/Fv9Trvhl4hTxT4K03VYSiypEILqIH/VSoArA/ln8aj134iaBpBkjE4vJI8hmhP7tT6b+/4Zr5lsfF91oOh3NnY+ZHJqdztupoz+6yq4JwvJLcng9yMjBrKk1q6uCot4ghXhWmRZCv+5HyifXDH/arZHCpSktD27WfitrN5C0+mw+RYngXO9YIv+/r8H8CDXnWt+Mp7pmN34kimJ/gsbaS7b/v5JtX8mNc/p/h/XvEM5uEhuLx+887F9v/AAInA+ma1W8I6bY/Jq3iC2gn/wCeELGWT6bVx/WnzMPZJ/FqY/8AwkCRqy2y63LuYsS12luCTyThVb+dVptcaQ5bSTIfW41SZ/8A0HbXW6d4Lsr0brHw74k1Vc43rbmJCfq2P51txfDm9Qx/8W/vlEjBFM1+inJ6fxe1TcpUo9jzMazcKcrpFvgdPLvZwR+JY1LBrUe4NcWup2x/vQzpOB+DBT+tepT/AA4cKftHgXVEI721xFL+m6uc1DwdoqYJudS0ZicAX1qypn/e4FNSa2YnRg/sj/Dnj/XNPZI/D3jBZGzxZX+YST6bZMof+AtXQ/D7xlbeEfEmq33ijT7yK61Zi0s8QHlRZff9zAOMk815/qfgPVo4GltVt9Wt8fetmDEj6df0rEsdS1fRz9mimJhU4NjfL5kX0APKf8BINU5X3J9ly/Az7Burbwv8Q9FXD2+q26cxz28m2a2Y91YfMh/Q9wa4uc+MvhdA05Y+I/C8XLBcLPbr6le2P7y/L6qvWvENA1fytQivPD97ceH9aB+WLzf3cp/uq5wGB/usAf8Aer16+1nWj4Q/t3xqiWN1dP5sexyGiiUbQVHBQsckLzksSQOlTrfQd7/ErPuWvGnxR06+8Ay3Nor20lzIYTEzBmbGG+R14I5AJHuPUhPgv4F1BZl8ceKITJqdyC1hbTc/ZUb/AJaEHoxHT0HuePJtGR/FWuf2pe24t7K0RjYWJzDGoXnqBjPUgHAJ6nsfqnw3JfnQrBru7+2TNCrNcYPz55B556ECody4K7vI+cfj1o39jfFRdRZP3GvWyyN6BgPKk/Taa9a/Z+1WbUfh7DYytvudHnezkGeig7k/Q4/Csr9pfRn1HwPBrCJmbR7pZGYdfKk+R/wzsP4Vx/7PGtyWfi+700viLWrMTKvbzouv4kbqE3YlpRqep9H7Zf7tJsm/u03zphQs0xpXZ0WQ4JL/AHaXZL/dNN82ek86ai8gsh+yX+7QEk/u0zz5qDNKO9F5BZDysn9yjbL/AHKj+0TdqcJpiOaOaQWQpEn9w0uyQ/w1G08wIrN8ReI7TQNNe/v5vLReFQfekPoBReQmorVk+u6rZ6Fp73+pSrDCvQE8ufRR3NfOPibxF4k+KPiZNA0CEuhJwoJEdvH0Lu3Yep79BUGtax4o+LHir+zNKXEKfec58m1i/vMf8ljwK948AeFNO8F6MNN0pCzyEPc3cijzLh/VvQDsvQD86bbMkvaO/QX4d+BtO8EaP9isI/Pu5gDd3rqA87D/ANBUdl7fXmtzWtStdF06XUdRkENvEOfVj2VR3J9KTVtYh0nT5b+/nEVvEOT3J7ADuT6V8yfEbxjrfjjxBDpemwyzvI/lWlnCckZ6+2f7zdh7ChOXUc2o6Lcg+IPjLWfHXiGHT9MgmmldzFZ2MHzHnrj1OPvN2+lereDfgzYaZ4Rv7PWRHLreq2/k3N4qhltkJB8uMN0HHLdT7YFaPwn+Hlt4Jsvtlz5d14guE23F2BlYl6+VH6L6nq2PTiu91GWNtPuFv5EW0aMiZnfYoUjnLcYpNtvQcKairy3PlmDUfE1hNFFe3kUGl2N1Gz22nBY4m2chWQY3ds7smvY38d6Nqd/ZahPb32k3ckKzWOYMm5gY5+Uk4J3Bh9Oe9eN+LbnQtJ8aMtis0mhXE3nRB93zDAEgBbk9yCevFYqeKdS8Ha5dWulQC8EMgRLmdi5S3Dg7Yg2dhIHUY61pfQwg3ztbpn0M/wARY9NnvLSaxu71yUuLM42KbeRAylpG4yDuHTjGK4vXvjXcxO0ceoaRp/bZArXko/L5c/jXnvxLkbX5bd1mnu4bWdreNWO3dFJ+9iDAcNt3OoJ6jFY2neF9WliV7WySGP8AvBOn48D9aanpoi5UpN6y0OwuPi1q12xA1bxDLnp5MMdsn9TUMPxA1KR/3+q6/bAHlxdeYR+HANYbeFrmMf6brNla/wC9KoP9aQeHtPGFfxbp+f8ArsP8KfPISoQ6nvOh/FzwgljbWkk+q5ijVDNdRB3cgcsxVjya6nT/AB14U1AhbfXrRHbok7GI/wDjwFfM6+EjN8una/pty4/h88f4VWu/C3iqxTc1iLlOubdw/wCgJP6VNzax9ixGSaMSwlJYz0eNwyn8RTws3dP1r4w0fxfr3h+7P2S+u9PmXqm8p+BHT8xXrfhH43XZ2QeIrcXCng3VsArD6r0b8MVL5ujK06nuhSbsoo2T+grL0XW7TXLFb7Sb+O7tzwWQ8qfRgeQfY1eMk/8AfNTeQ7Ik8ubdnaPzoaOfsn61F5tx2al824PVqOaQ7IVo7n+4PzpDDcHqg/OkMs/9+mma4H8eaV5BZEgjnH8P607ZN/cqv9onyPmp32if+9T5pC5YkpWT/nmaQI3/ADzNc+fGFmeBcKPwpw8WWxHFyn5Vndl2Rv8Alt/cagpID9w1zw8WW5P/AB9R/lWV4s8fRaLob3y3MZkcMIs8AYHLH2H+AovITaSuyx498a2XhaxkLSR/aguTvbiMep/z+dfMXizxjfa5evPdu02TlbdydgHrLg8/9c8/7x/hrF8S+Ir/AMVapJczO4tFfcm48u398+/oOw966rwb4Rt5bQ6zrshsdLgPJx8zn+6o7t/L3PTVIwtzas5i1stW1JL+/ngup7MRg3M5XiIDhGAxhQvoMfLnAxXb+B9HS7nTTtJ0A61rG3ezXEgjtogMfMxP3sZ5612djb22sWkUephdL8ORODHoschSS5Xu0zjnnrjv+tcs17c+EdZe30e6aW60mY3elyseLi2OS0D+vylh9c/3qV+w3Hld31PV7L4b3V1brL4n1qa62YP2DT829sq55UkfM3GfSu20fw1oOiKBpOi2lnj+KKEbz9WPJ/OsnR/HmmatpNtqVvcIILqMOA/Vc9VPuDkVpw+JYWjU+fEeBWd5dTZJdDUgU7pl2t/rC3PuAadOnyKSn3XU9Pesf/hJrZJ2YzRBWUZ57j/9dJP4ptDGVEsfb+dO8gsjdC45KHiooYV+yrG0e6Mr90jIOeelYr+KoGikZXTZggN74qb/AISaBIlCSRtgALz+FK7CyMrUvAegX93LdQ20mlzkbRNp58klu7MB8rdhyOxrzzxn4EvreLfq1imu2bNtW9tItl1H/vR87un8OenQV69H4itfLCpJHheOtQSeJrFC95PNCqWykjJ5UfxMPc9P/wBdNSl0BpHyjrngm5WSBtMvYLnSrgn/AEssAsAHJLg9MAfpjrxUmqa9a+Ippb/X7u7n8M6SfKwZMS6lcEcAY6ccnsq4HU1Z8c6/J4w165sdBskVbmfdfSIgjEpGfvEcAADk9yO+Ky9e0GW50uC30uFPsulRmScLzt3njPpkDJP+16DjS5hbm1ex0Hw51Gxl8aRP4ygez0q8VPswQ7It3Bi8z0jxwAMDnB4r6uyf7pH0FfDui6lA1gNC1NlWyYkQXD/8ujk8q3/TJj1H8J+YfxA+7fBj4hXtnJ/whHiOQtPbgjT7ic8lV6wse5A5U9x+FOS0utyYzcJcs9nseueIdLh1zQtR0a4U+Vf2zwMSOm5SAfwOD+FfHvhPUrjw7r2nX8wZLjRdQXz16fLu2SD9D+dfYY8Q2zDh4vrur5Z+LdhDY/E3Vootgg1pBcoAeAzjDf8AkRSfxrOLdyqy0uj61Dq6h0BZGGVPqD0NKG/2G/KuE+E/jFNT+H+jPcSIbmCH7NNuPJaP5c/kAa7D+3YOxj/76pNs2Vmrlssf7p/Kkz7H8qqHXYf70X/fVJ/btuOrR/8AfVHMyrFssPRvypOGxgMPwqquuW7cBo/++qcNYi4P7v8A76pcz7BZFoJx3pQPY1V/tmHts/76rA8YfEDTfDOmNdThJJ2UmGEN94+p9FHrQnJ9CZNRV2y54v8AEumeF9NN9fyDeQfKg3YaQ/0Hqa+eGfxT8XfFLwWrNFZxH9/ckHybWMngY7k9l6nqcCqtsviD4s+J5ZZ7ww6fG4+1XrD5Y17Ii929F7dTX0N4bGi+F9Gh0bRrGO3tIRkDflpG7ux/iY9zTlJrRGUYuo7y2LPhHwrpPhTRo9K0iApEDullfmSd+7ue5/QDgVe1XU7LSLGW+1CXybeIck9WPYAdyfSq974ptLGxlvbopHDEMsd2ST2AHcmvm74i+N9Z8c69Bp2mQtJvcxWtrCfXrz/Nj/KnG71ZVSajotybx74z1nxvr8OkaRbyztJIY7SzhOefr646seAK9l+Fvw5tPBdgbm52Xeu3KAXF0BxGP+eUfoo7nq35CqHwm8LaR4GsGnneG8166XF1dg/LGP8AnlH6KO56sfwFdnrfjHT9H0ubUbkb0jwqxx8vK54VFHdiaHJvRIUIKK5pPUk8Qa3p2gWBvNSdlUnbFGoy8z9lQdzXzl8SviVfX901tIA8gObfTY3zFB6NIf42+vA7DvWb8SPHup6rqsi70bV3XbhDuisYz/AvqfU/xH2wK5Hw94fu9WuTDahpJGJaadzk+5J/r/8Aqq0Q71N9jH1G7vru9S5v7uS4mPD4+5Gp7AV0ekxaTf63pp1eS4W0kjEU5gUs7FeMKo6k8dj1rfsvCcmvW9/o3hqCBmtYWe61O5bahYAkRxDqzEjHH4ntWH8OtZbSPE2h6qThrS7jkcH+4TtcfkaTJl7sos9e00JFbQ2umr/YF5Kvl2q31qwu3VNoRmTvmPlemTmu0s/hRo5Ytr2qatrrscsss5hiJ/3I8fqTXYz3OlS3yX09naTXcQKJcMil1HoG6ipYNchEYicpuj+XOeuOh/LFZps69DC0vwD4NsEKQ+F9NLo5w8lsJGIzkZLZPQgVpLoGireb10awAWHAAtI8DLf7vtV7+2YBIzEoAwHfvSxarCZpXIXG1QOfqf60XfYLGXqnhrQLq1dJ9B092kIQN9kTIyQOCBmsm6+G3hmRjJYQ3mkydQbK4ZVB/wBxsr+ldRNrELSxL8m0MWPPoOP1NSNq0ZU7dmccc0rvsB5JrvgDWp4XNxaWfiWzVmCLIghugoOAQehP0Iry3WfA8TSyr4flmgvIuZNLvRslX8D1/wA8mvqwarCiqgCYUY61heJNM0PxIN+qQ5liXbb3ET7JYD1LKw759eOKpSd9Qsj5S8O+Ida8L6sXt57jT72E7ZExjP8Assp+8PY19I/Dn4kad4tjSyuFS01cDmEH5ZsdSme/+z1+teeeOfDERCWXiCRJUY7LLXoVCsp7JMvb+R7YNeV6hZ6r4X1gWl0XhmjIeKaMnDjPDKf8kVrdSRnqj7VVWP8AARQVf+4a82+FnxQXxBZrpmqvGNWgTPmH5ftKjvj+8O479fWu+OuxA8lPzrJ8yZorMtFX/uGm4P8AzzP5VD/bcOM7kx9aX+27f+8n50rsLIkRMk/IR+FP8v8A2TUH9sweqfnS/wBrw/3k/Oi7HY86/sqFUUuDz04qT+ykEgwGxj0rakXcqZ9asLgEY7ClYLnPJpEIUu+7HXAGSfXHqcc49jXzv8UPElxr+vSaZbDZa27bHUHhQp4j98Hk+rH2Fd38VfEWv6PcajJfXUEc04jtrKO2JA2rysrDOFbO5sDnhc9a5Dw9dWHiq5t7bXtMmm1WXEa6lZKFeUk8ecgwHJ/vDDeu6tIpHO25v0Jvh14Xi1CWXUtQk+zaTp6+bcTnsB6f7R6D8/SvTNM06XXp4NXuLQ2+mQrt0zTwMLGnaRh3Y1JFoYu10/QLK0eTw9Zf6RqEkXJupwcbMdQARjaecDp0rv7Dy5I90TK0Y4G0Y2+2O2PSib6GsV1OVGjRzo5IOCcciuc8feFJF0pdSsY2a8sAZUwOWTqy/pke4r1F4Mkspw3r6/WiM5YJIuG7A8g/SoWmo5e8rM8C+H+oxW+trphx/Z2qkyWhP3Y5f4kHscjH1X3r1kaXdrt8tc8YNea+OPC66T4hl02Ai3s9SY3OmS5wsE4PKZ7DJx/uuD/DXpnw48SnxJ4fV7lTFqVmfIvImGGDrxkj3wc+4NXJX1RlTk0+VinRJ2CtKccjOBVm70VWwynAQdB3ropF8yErnGRimQfNCCR94VmbnPanp0UWlCNfkJx196dZabGI1L54HcVq34EkVqrDILA4PsKku28qJUXHHWlYLnPHTleVwkgXccg+mO9eR+M9Xv8AxFr8Xg/wqplkkfDzocA46sx7KBz/APXIrf8Air4ykhYeF/D6vNql4wikMIywycCMY756+/HY12vwr8BReDtIJuCs2t36hr24BzsXr5an0B6nueegFUlYxk+d2WxzenfD7VbHSptJ0qeyhtIkys027dfTlcM8gUfKoPCgZ4H1rRuPCVxp1pp99YskuuWlusM+xNseoJj5kkHvyQx5B+uK9MdQgARR7CoZFG3J5Y96NTSy2Plj4heHbeweLXNKiZdG1BipiYfNaTD70TenQ4+hHpnmrG5uJlW0M7R3VmBLayqfm2qeOfVOP+An/Zr6P8b6PYrLKL1R/ZWtkW94n/PKf/lnOvoeAD7hTXzdren32j6tcWT/ACXdhLhWI4bHQ/Qg/ka2TvqjGcFJcrPePBV6PEWjQ6hHtW4VvKuYAfuSjr+B6j6+1cv8bdGlt7XTdc4DW83kOR2D8qf++l/Wsb4Pa+mkeL7Qu2zTtaH2eRXP3Jc/u2/PK/ia9t8f6Imu+EdY01Yx58tuzQ8dJE+ZP1UD8axcbSuOEnOnZ7o8o+EEolvdU00MfnK3kCn0bAYfgcV6h/ZEpBUsc9eteC/DPWRp/inQ9RkO2Jpfsk2eySdM/Qn9K+qliXltoyOKJq7uPDy9y3Y5EaQAxzLk+maZPpLGMEMcZ9a6fyR5pcqKmkjQ2/KgfhUcpvc4xNL5A808+9POmtwrXB+u6ulNtEcAIOa5Xx54t0nwraNFtjuNRK/LGeRFnoW9/Re/0pqNyZTUVdmX4q1Kx8M2nnXk3mzMN0cAYgkf3m9F/U9vWvNNL07XPiTq8l3cSPBpUTbZbnpnH/LNB0z+i/WrXhHw1rHxH1R9V1aeaHRBKTJPn57lh/Ch/Qt0HQV7xYaVYabZxWljax21tCoSOKMYVRVbKyMIxdR809uxyml+HINPtIbKyRbe3jGERDx9T6k9zS6rYNp9o95NdCKGPqxP6Adz7V1eqT6fpliby8dYoY+ST1J9B6mvAPGvivVPGutxaRo9vJIJGKW9rEevqSfTuWP8qUY31ZdSpy+7Hch8XeJNR8TanBo2iRSTiRtkMCNy57kn07lumPavS/AXw+i8OWTTzSpc6rOv7+4Xoo/uJ6KP1rU+GPgGx8LaaZplS71e5A+03WOAP+eaeij9epru1iiRCoQDNOTuFOny6vc4dtOmaeQq4VV5LM2AB3JPpXk/j7xbsgR7Ny4ctHpkL9cdHuWHq3RfRR7mvSPi9rcGn6aNEhk8s3SGS8dTgpbjqPqxwv5185PdS6pqM2q3IAz8sKDgIg4VR7YqoRJnLnly9EaHh3RrrUL5LWJXmuLhsyyE85PJJP5n6V69pGgfbUfQtKl8nTbchb+9j+Vp2/55Iew65Pb6k1meCNEuoba00+0O3U9UHmTTEf8AHtb929ieMe5Udq9o07SrCwsoLWziEKW67Y+MnHfPrk8n3pyl0RcUee2Wh6zp+rW2i6dZKunWyb/7RnbCqhOfKVR95s8frXj/AIy0k6J4y1PTFBFu0nmQnGP3cnzD8icfhX1XHEjbtyAOOSv9R7V45+0No8QXS9fjjKuSbWVl6cfMufw38+1RHRirR5oHX+DSNX8LabqCyEtPAN+T0dflb9Qa1pdIIYM0uM8ZzXJ/AHUVufDl/pj4ZrO58xAeySDP/oStXps0EMylduMjFJxVyqcuaKZiNpp+zHDg++ajtbNtsjs5yDjr7V0SIptsFRuHB+oqssUA8z5cBmPPtS5TS5iLpjO7v5p+Xgc/jUkenSMD+9PTH3q27G2Vbc5HLc/nToYYw2MUuULmCbCRUL+YWC9ietVVs7l2GZHwR0z3rp7uJGQqo56cULGixgEAgD86XKPmOWuNLaSIxufNRuHWT5lb2we1cZ4j8OxtarouosfsU7Y066PzNay9oye6nt+XUA16wsW8E7ABniq2r6XaajZS2d5HvikXHHVT/eHuPWqi+V3FL3lY+W1GpeHtXaCTdb31rJwQe46EeoI/MGvavC92niLSEvopSJAdk0Yb7j/4HqK47x9otzc2k8l182saOAsrgYNzB1WT+ef+Be1ZPws8QjR/EkK3JxZXxEM+TwpJ+VvwP6E1vKKnExi+VnssWmyi0lG9i3bmiHT5mVMu2e/NdWkKxxsAoqONEDZ2iuexvc5mbT5WlO2Q8f7VR/2fc/8APVv++jXS+VEzuQO9P8qP+4KVh3Iw4aNWBGM0t7crb2zzswVUXJrBfWdN2oFvoRz/AHq5vx/4jtYNDuDb3iyHy2L7DnaAOc/gT+VO5nJ2i2eIfEPV5df8WzMWzDAxVef4jgt+Q2j8K674axJpOlap4qmUk2qeVaD1lbgH8ASfxrzSySWW6BYZldQ7f77/ADH/ANCA/Cva9MsIorfwj4dmZY4XJ1C8UnGQBkAn9K3XuxMYroei+DPDsem+HLWOdpItUkzcXF0jYk8x+Sp7MAMDBBHFazyeQ5kvgLdxwNQtx+7b/rqvO38cj/aFMh1G0ORHdxyezvz+dSrqFuASJ0UjsWrLmN7FtpjCoN0FVW+7OhzG2ehz/D+PHvTnGcBgMdayEkjg/e6ddwwbiS1u5zC/rwPuE+q/iDRbXkLyLBA4sro8iznbdHJ/1zYcH/gPPqoqtGTqit480H/hI/Dk9kgBvYT59m7dpQPun2YZU/WvL/DWtz2F8niuzidonX7NrVuR8wdeRIfQsqMp/wBtP9qvZYLyNpdr5imHVCc59xjr+FeXeNY4fDXjYaqsHmaF4gjeG9iTp5pHz/QkAOP9pT61UX0Mait7yPX7eeG4tI7i3lWWGVA8ci9GUjIIpsLYLL6HP58/415p8LdSk0me68E39+t61r+9sbhQR5kTDcOD2IO4Hp970xXoBnUcoylm+QDPft/Ws2rOxtF8yuBcyXFv2SMnJ9SOK4X4teNodA097K0kDajMMDaf9UMZ/Pv7Dn0rQ8c+LLXwtppYOr3YDCONucEn7xHf2Hc/jXDfCrwxJ4m1RvGniGN3jWbdZwyfMJSP4z6qDz7sM9BT82Zyk2+SJ0nwZ8CyaVGfFfiCMvrF0u6GOQfNbI3fHZ2H5DjqTXrQ+Vefvt2/pVPz0U75T8qnCjqXb2p4Z2HmPwT+g9KLlxikrImkdY1JJGaq7nlH9wep6/lSuynOBk+pqEOo6H+tIsh1PT7TULO4sbpPMiuIzG5P3gD3B7Y4P4V8+/FLTZmhs9WmGbq3ZtPviO7pnax+oyfyr6GeQlhgY9zXmPxG0xrifWLNsSC/slvYtowBLEdrf+OhaqD1JktDwGwd0+1WqHDRsJ4WHVTnt/wID86+t/CesDXvDelawpG66gV39nHDf+PA18j/AOp1K3Y9XLQnHqRgfqBXvv7Pmomfwpe6e2SbC8Oz2SQBh+uaqexjHSp6nknjbSW0Xxp4g0eMeWiTm4tu2Fb94mPzI/CvqLwlqi614X0zVVIP2q2R2/3sYYfmDXiv7QFmlr4s0LWXgYpc27Qylf4zG24D67XNbHwj8XWemaPf6DqEkkK2dwz2Y8lmaSJ/mwAoPIJ/WlrKOhCkqdVp7HsKZ6dqfOQsQLEBVGWJOAB6mvLtd+KenaarC2jXcv8AFdPg/wDftcn8yK89uPF/jHx9O1lodrdX8ecFkQJAn1/gH/AiTRyW+JluunpBXPRvH3xN0/RoHg0eZLi6II88YKJ/u5+8fc/KPeuE8DeCNS8b3w1/xH50OjM5dY3YiS8JPPPUIe7dT29a6rwT8IreyuU1TxVcJqt8CHFquTbxn1YnmQj3wPY16oU24xx7Um+iHGnJvmmJaW0Ntbx29vEkMEShI4o12qijoAOwqDV9TstKsZLzUJRFBGOvdj6AdzTNY1az0exkvr6URxR9B3Y/3QO5r558VeJdd+IXiKLStKhMm9isECH5FXuzHsPVj/gKSWl2VUqcvurcd4w8Va1488QQ6RpNvJJ5jFLa1jPAHdiew7ljXsXw68C2Pg/T3dit1q1wuLq8x2/uJ6IP16n2f8OPBNj4P05lXbcancAfarwjl/8AZX0Qenfqa6uVsjA4FKUrjp0+XV7li3wIgKLieK2tpbmY4jiUuxPYCo4nxGADmuK+L2rmw8KC1jbEuoSiH/gI5b+g/GktWXJ2Vzwj4ma/Lq2pTyFyXv5M4/uxLwq/1pngjSE1DV4EnA+x2imefPQhein6nH4ZrmriZdQ8QTyf8s4TsQey8f416l4H0uSXSYLWNf32tXIRhnGIV+9z9A3510XsrmEFoeq/D/TiLF9cuAyXWpHeo6bYR9xce/3vxFddGeDkfiKqxMsaKgjaJVACrjhQOg4qVHOSQwI9RXO2dNixLGZFBDFSOQw6iuY8f6Mdf8Iano5Qfani8639GkT5ht9zgjHvXSJID0JBpJXRhtmXC9Q+eAfXPY0CaPnv4Dastj4sFpK21L+JrY7uPnHzp+oYfjX0R9K+dPijoL+D/GEOsWkxFhqcpmjkVceRKDuPscNhh7HFe2eE/EcHiLRYr+IBJh8lxEpz5cgHI+h6g9wRWj1VzGn7rcGby5Vxzw/H4j/638qqsA1rsUbSzlR+LH+lOllO0KeO4Poe1Vrefd5RXkBd5+vT/GoubGpbAhQKavBdsZwePftVUXLhWZTyvrT0Y7VjJztGX+v+c0ATMCRwcgdT6mlAy3P5UiuGjx0xTUJLc9KQEh/SoZnOcYyfQVIz5GB+dRdCcDr3oGcf47s3hSDXxz9m/c3CAcGBjzn1wcGvn/xFpraRrt1Y4PlZ3xHPVDyP8Pwr6pvoY7qzmtJo98cyFGX1BFfPfjuycabZ3Mq4uLGV7KY9yAcqT+A/Wtqb6Gc11PaPh3rv9veDLG7kfdcxL9nn553pxn8Rg/jW+pGeteLfAjVPLvdV0fdxLGtzGD6r8rfoR+VewRyMxAPFZzVmXHVAko850HrVjcfWqzhBM2Dg1JvHrWZZ8+P431liN+lWn4R//XrH1jxwz38EN9o0U0YwTbDIikOcguo+9j0PHtU97Y6oirILX5V5bPUCsVEgvLoXYtpiI2GX28Ag0Jye4pRjbQj06KS78SYIHmXV2WOOOWbP9a9R1bWLfSvGt7K4t5fs0C2sUdwSBgYzggEA8d8da888FnzvGenZ5DXYPPsa0fGep2Nt4kvjdyeW0kzkZ+tb1L8uhlC3Nqd2vjkbQR4fDr/fhG8fmuagbx/p7vsbTdpHY5BFef6dqFpdy7bJjK3rGCT+lbKy3KfJNLwOq3BXj/vuuW0jovE6Z/H2mnCjTOPVTyPw71HL4sV4Wlj05bq0U5bBJK+7KeV+v61z2dNC5uJbFG/6ZykH8lyP0pn2vQonRodUljYdWWLO36HIP6Va5iXyna6Z8R7ORlivrF7iI9HY7pY/cN/F/wAC596u+JYYvEOg3MEKjU7SbDRXdqx86zl/haSM/NgHqeeM81yNn/Y11zEr3U3UyW5UH/gSAZ/HiporuHSJ/t8N7b2k8J2+bBMzyRn0PIC/RvyqrvqS4xehhWc95LpVl9vtrtNYs5Wgs7q0YBnTPzRAfxMrHIUkHBYD0rsLnxle+HtHSTXLa2Oqtk26xScsQcfOnWMgdQfXHNZV/rvhe6luLrWlvg8kYuVksy1ujXGCAxUZQsB3AAINeezJLFYTajdaZIyXa4tpnhZEGP4lJGPyrf4kcDbpuyOi0201HxtrFvqniKSSSw88B/L4MgHUD05wufTNdR4u+I8+j3y6Rotr9kitVVTkL6cBeoAAxXO+GfEk8ekvoK6dOIZsNaMqLKwlzkjP9088dQTTr+90TWHKX6BbiEeWqPH5bxL6Hbgn6H1NTJW1LjDmhaMrMkt/i7r8ABLbwOOAmR+a1YHxj1VuW+0j2xER/wCg1kf8I5oLniVkz0/e4/mKjk8Gaa/+rv3XPT5lNRzrt+Avq9Zfa/E3x8Yb1x+9STHoYVP8iKni+L78F4wB6G1P9JK5P/hA9zAQ6lknoDFn+RobwDqK/cvrUj/bJX/GjmTJ9lXXX8Ts4/jChcB7eEj18lx/7PVfV/iRZajLbSiWC3e3EikeXIwkVxgqeuOgrjJ/BmswkBJLKUEdUuMfhyBVKfw3rMRTdaK5LhV2So2STgDr6mmpK+gONZb3G32n6ddOZY/EFrGS4dQYpQUI9DtrrPhvqKaBfX7HWIJIbtEURwyhG3KTgnfgdDXm2qWt1Y3ksF1EYXjYh0f+Eg8inQLG1w6OACBlVbgj8KqSUlZmXPUi1J9PI9m+IcVz4o8OJb2UVzdXtvOs9viSNl9GBIY4yD+lcDJonjBxb2t1NqFhbuxEzLE77QBx0+90AHPFYL2iC1e7dljX7sXPMjd8ew7mm2t5qUGGgv7qEDpsmZf5GphGMFZX+8irXlOabSO60rQvBmlSiW/tb/U515L3a/Ln/c4H55rs4/HOnQ2sdvb3Vzawpwkccaoo+ijivKrfxN4iiKsuu3pI6b3Lj9c1oxeLXnRodY062vUbrPBEsMyn1IA2t9CPxqXC+zOmGLS+KJ6Onj6zUf8AIVu/0qxbeL7e6jmn/tO+FvAPnk4HzdQo9WP6Dk4FcBp8OjTDzp7lIbcAsGVeZMfwqD0b1DdOvIrE1zVrjW7tNM0iGKO0jBVUThI17knvnqSeWP4ARGEk/e2OmdeDivZ6tlzxl4tvvE94trDMWijG1csdqrnqT6ep6n6YFdL4RvvDvhq022WoXCXUwH2m4WMAyH09lHYVzVpplhp9qI2JZ2OXcjlz61ehsraUAIq5NKc29jSjRUdXqzul8b2xH/IZuyP90VDceOrNEIOq3hz2wK4t9OKPhQo9uKaLSFciXYCOecVnqb2R1X/CfwRIFi1C9rl/G/ic6zLp2Z5mjhhlf94e5baCP++acllCwyPLbPTBFcvrbA668aqAlvGq4HsC5/nVw3OfEaRS7sxdKUPLcyLna0jBfpnivYdR1CPw5/ZifaHhMFssaGMDcGI+b/PvXlfg+EyvZq3/AC0nQH8TXqHiG4lOpXCeYoTOGRsEOMDqDXTU0iTTV5DB48uCeNUu/wBKlj8dTIdzajdFvoKxd2nJ89xaxrnvCdv6cipEsNPuI/OiuFXPRZUx+ozXJZnVodDbfEKNOLi6upPcAL/Kr0PxC04nc97fIO2VDCuS/sZmOFSKQesbBv0HNQNp6BzGAhZeq9xTuwcUdV4j8QaJ4h0eXT76Wa4hc7k8srlHHRgDjB/xIrjvDGv6l4X1pLQPI9rPgRMf3YuI8/cOeFcHOD2PHQ8TfYUclQiEdxmpxo0NzaSWF3IsUMvI+b7rDow+lVGpyvUynS5tVudwPHOitKsZk1LzC2NpwCDnGCO1W28W6Q1u1wsl/iJcsq4zjnB/n+VeW2d3feGtVSx1YW14WwYppDlJwOmT1VgMYb8DkYI9X0CHw/4g0m4u9HK+VtK3kW3LJwAqHBzgD04PrWns5bx2M41I7S3INM8X6XfEvFJfLEjqHMmMDPT+XTqaqXHxC0nzZI47q+CBtobHLY7/AI9apalbiEbVEcX2YMiRRJkI7jBIx1Ozv7isWz0eOQeZNbyrF0XEPzP7Ln+fSou0bcqOng8d2crMq3d2FAyzkABB6kk8Uy4+IViuRb6hcnH/AC0KcEew7f56VjtYRTRCCW2NtCp3KhABPvjkk+5/So3hs7Y/6LZRK4PEkzhnH4dB/nmlzND5EzZ/4ThljE019PBE3KtKmN/+6Op/AYqnc/ENcDyL+5B/vunP4DOB+tZEqxzyl3gtnc9WcFyfxJNR4ZG+RII/TbCg/pRzByGp/wAJ9JtG3Vbgk+kear67M+q6FqcziRjNBHdZkTYSyMVY4+iVT3S/xXEgz2WQr/KtO1jafT3QszebaXcZLEsTgIRyfqaum/eIqRtE4bwnfvpPiG3ulnMHyvG0ickAg/8A1q7+TxkiEE6vP/3zXltsR9utC3eQA+mDXXPYQuPljQ0626ClszoF8b26EsdSuGJP92n/APCeW/8A0EJ/++a5ldOiHWJKd9gt/wDnkn6Vhc25Te+yXlwy4nZ1nfBAHT61b1eP7NZSWsMMaRbCCygZzjrSf2rHbl1S4Xzzk+SoyRVOFhfuTJvQ85HcZrq1b1MHZI4TwMyp4s0xmOQLwD8zXWalZC68Q39vJHHtW4Y72iViv0JBI/CuFsZTp+rGUnD21wsn12tz/KvWtQiP/CU6mseEFwiTRsULAgjtj3qp35dDKFubUyDpFkwMkczsIxjarkZP0HFZNp4etjfNdWmn+dO/VCuTXVabFapM3kjfcR53eYMAn6D/ABrRuLm4VFleYQRAfMqYA/ECuaz6nRddEcld+EmuGD3kUVqqDlM5P5D+uKrReGdGiO2GBrtzyfNbCj/gKn+ZrfkuLZraR1naYZ+YA5xUdmJwUisoSd3JcDJAo1E7FO28PxGJZrglLWIn9yoCJn/dHFadv4csxD9pgZ5ixxslxIGB/hw2ePatS3tC6KuoP5cCnJbOc/l0/OtcyQxRLNZKCV4jDHhR3OB1/wAfpQr3uN2atY8o8d2MMfiu3XVX+zWE0KLm3+QRkccdhjGPyrc+Il7rviGeDStGsYoNEtTE0Uj3RZSqp8pyRwRg5xnt61qalHZ+IITbahGzxb/lCnBB6ZGPauUu/Auo2kpFhfNLEv3rbzjESDxgdQPXrWqkYuCexyiRamupNaWFpGbi2yzSRtlWzj5ST8p9elapttbuGC6p4OS5KnJeMiIkfUEr+ldPp1xoujwG3n0eXS5lUgvMm7eMYzuHX64roraRNWh8+No12nbuDj0zyBRztbGf1aLPNXa0t9pm0fxBpuP7qGZMd+hXinrrFlJgR+IbUvziO9tTGf1Q8/jXo8pt7dWdZCz7fl55JrCm04agZPt9mv7zo0ig4/Omqr6g8MvssxYb8uctFYXYxjNtcgH8hJ/SlFxEUZcXdsCMcZcD9BWnH4M8MzuY5dPQOB9+FzGT+RrPk+H1piWWy1a8tBGeNzBwR+QP60+eL6EujWjtIZALef5TrgB7iRMEfzrTt9MgMtvJBq0d2TdRBwHzsBYc47AYz0rAHhjxCwY6dr1vOidRMGGfbHIqjeaZ4ltXH2nRrW5O1nDW23dhcZPylTxkUe62LmrpaxTMHx3My69fMkhZVmbk87huPNMjSwT4hox8xrJF3sM5O3ys/wBae9/oVwxS/wBJbzAcbVunjz9chqbe3y3U9zLHbpFK0KRlllWRiuem4AHooHPNDSZm6zSu1qOhSbVb+OKCBndiI4YwPur2FdDrWgano13pFjb2SyzaixRp2UNscHmNQflBwc5Of0pPB13a6JaPrNzaTXTtKLeOKIqCPl3Mefw/Ovavh54p8JeM7G80bVLCW3itQjyQXMW1mOcK0ZB4fPoQfwoSuTRhFRu92cr4T8LXEdxc6B4hs45tSspGMrbVYGFhuRjtGOhxWN458I6daIbmxljsZN6xCCSXIlkI6JnGCeDjkDv1FeyeEfEPhXSdU1KCx+z3+oY8meYzSSTSRRZBXzXUK+zJJC+55xXz98SbLXNd+IdxZXjSBJ5SYZzGUiigPzDyx0PB6jqR1qnBLVG8veSi1c5hZHieWCZMxP8ALIjDoemceor0jwZ4e8PX2kW9paRP50g8yd2f5s5wQT7EYHtXLeM9NTT9RhERZ4pYVIeT7zkDBY+5xn8a6H4R36RXF9aGB3lBDRyDoqkcg/iKhy0MKMXCs4HT61ZWGnxIY7VXjgwojbq1Ubvw7ZXOpRapPKbdUTd9nhPUe4rWvmgudSgl1BcRxE7QG/iqO51e0gv/ANxEiySjYWbqorJ6vRHqLRaszZrSwXeby0cbxutyp+bHuKzB4Qsp5Y7/AFK8MKLyYw+N34Vr6mGsp0+yXcss11gbpI8hfpV218vU3U3Nui+UQpkbjdj2pyaS0RMU29TI07T9Gs9Qa5t7d7h3G2GMHK15z4jSNfFWtpIgTEkgZc/dIjOAPxAFe14tbCGdbOFZmB4IGMGvHtej2eNLtJY/Mkmkyy4znepH8yKE1uYV7+76mb4KwZ9PzwPtEfP4ivWn0Ox1W8vJb4shil2+YDgbcA+vWvIvBc4tRDNOv+rOWBH3Tjg/nivd9KtftOo6skKJcM2xyjHgZXr610T2CFr6lOx0HSLqHzIlU2sOVLEdT+dY+o2ujtNth3okLcKIj8x/OultdKisLWe2u9Ugj805EMf8P54P6U5L3wyClikV1fXPT5U2D8yBWNu5tfojlxb6I6SXd3ErSrwqhTk/hWjpmlQi3H2GJ2kk5ImDP+AUgmuhiY2KubTR9MtAOTLPmZx9en5c1nz+Ib653RLrctsv963iSFfwABP5mpvFdSrSfQZbeCp3lmM9hGIpBh5HYwbQfQf/AKqg1bQ9CsxaJd+INP04hDG/luJpQO2DnP5A1HcSLdKIriK51ORj8rzyvJn/AL6OKn0nTILO6W2nshGZDuwFB2iqTXYlrzMOw8I+F3tb2K5vLy7juBiGZINzqmc8s5GPm746DGasfDyyjsNKmjGlSWmrxzZh1HzG2+UGyuCp2lcZyD6mt+7a0aQyGKOGRRhUUDco7Z/wp9hKJMrEpiywBC9Cc56fXmrVSxm6SepLr0Vk826SKO6Uf6uIKOBnOcjrwR37dKzNSjtZIlktw1s+MZjzu+me34YrS1C4WxU/uAVyMhzwBUU11aX6LJb7I5mHQrkH61Dd2aJNROaGk20zM/2u5jdR/wAs5Dk/rVuxtIZII4zPOEVvnkkOdw/GugsbOLT4ZLyS3RrhxgIrEg/rxVdL20AWyuLWRJJDlsHO39KGwsZskNrFuuIIEeJTg7o1+b9KZb6db6xcyM1lFEkQ5UAg/oRWvLNZTxyWkZKIg4do+AfwNVNHtXtYLiR9VSTzGyGB28enIp3QWMeGw0hb2V5bGXbFwv7xgGP41qSRwpDH9nh8qMWl1IV3ZI4jH9Kt3Ub3Nvlrf9128tgSx/Cs/UhLZ6HdSzZRo9OYAMMMDI5AB/BRVpWloRJ3jqeTWoA1LT1ADEzpx68iu/1Tw+Li4FyZJLXzDgIpxiuL0eI3HibTYo03Hzww/Dn+ler61MPtUVrKf3rgYVRnFOW+wo7bmHHo0FrYmKItcMDy7NzTV0jSyoLXGCRyN1atw9nFZu0O7zg2ChPJpkdjbsisbMZIBNRyxNFKV9DettD8DwzmWHxAfNxgSPHk/wAquxaf4St4JBF4iTz3/wCWxjya8DD6v/0E5QKXOr4yNTlqHUvuhqnYn8aafDpvjC9torpb23lIkSZRjeGGen1yK9H0zbqmm+GNUkujao6/2ddzjnYV4BP5A/jXkmqreNGlzdTtO6Nt3EdFNd98NLg6rY6l4akkCtcJ9qtST0mTGQPqAp/A10U3zROeacWemJ4Z0hpU+x+JrRpO54Jb9aZL4DglllZPE1sRIfmQ4IH614zrsurw3TR2cyWtrIoKpFEI/ZgxHJIYEHNZER1WLlrpiT6CuRycW1Y35XJXTPe18O6JpNvLax6nZzTSfe5yPyB/rTU0+waIwza3ZwwqMlEIAA+g/rXjVouqGHzZ737Nbk48wrksfRR/Ef0HciiS4vnwgYiAN8sI+Znb1Y9z+g7UufyL5PM9rk0m1miCwa1ZuqjIWRgce5UHBP14FU7jwzFNOkz+J7WIKApQP1A7da8lvZbq3hFvFcfvyczEdM9l+g/U/QVSt4tSuplhW4w7HqegHcn2A5p8/kJw8z2qz0SyspyW12yeIsMZI/HvUlnoumLq8903iK2KluQ5HzcDkc/WvHo5Jpr1I4JC1rbxPjIwXAU5Y+7H+g7Uy9N69q0rTlZFlZePcKf8aXP5D5PM9gutG0yR5Hk8Q2dyhb/UkjAHrjvWHJ4I0y4u3FrqtrayKcrNFLjcD3xnHGcYrzCx+2tIym4OXjcZx32nFWbW41F4kKzB5IWy2RnehHIx3xj8vpS5r9B8tup6YfBOt6dtmtNa0vVBGcrFdN5bAD/bGRk9PyNRLrFrblI/FWnXlhkAGSFVuIsk+qnjj8ePpXml5/a1sTcW16zQnqh5KH0Pt6Gm2ur36kxz/cbrt6j3B7Gk5+Q1E9jttK8K6ohbS/E1qOvDvsYc46Ng/wD66tjwfFHIFbXLRh3Xd1/WvDLyK5GJWYSxNwsqLjPqD6H2qe2vbz5VDLIB/DJngYxxT50+guWS6nuS+F4YwTFqVgg7/N1/WuQ8brDYWeqzrIrNFGthE6fdLv8AO+PopUf8BNcja20l1Ks2C0UTK8sKygFhuACYbnnO3Izyam8aanJq9rbaTGYrSa3eRpUnkCF5G+Zm9MY6fWtqVt2Y1L6I870DTLrWfF9lY20kMU7yGTzZ22xrtBbLH04ruviL4bk0aw0u5uNXtdUuZWkSaW3jVSW4bJx+IGfSuT07S9asb6W4WNI5GQKvzK/ynnsfarN1HqtzHsmkjZVO7G3HIpTl73kJ0+am11NTw14bm8VaHc6bb3MNvd2kxuofOYhWDJtIJHTpXa+BPBF54agvrjUbjZdzqmIY5hLGrIdyuTgd/wCHn61wHhTVJtO1SKaE4ZQUMR43g9U56HPIz34716F4u1LWtZ0mzn8NMlzbqGW8jjixIjDGAyDkADP41b0VznoNP3Xua3w/8J6Nqeutqlpd3CSeZLGlqrK0cDuCC6sBllwxxnse9dhdS3ZtzZ3hitHs3aFo7i4UM5X+ID0PavIvh/ql54Y8YQzPFJBaXkG65BQgIR/F7Yr134uWtnLp9l43Eb3CW4EV7BEARK3/ACzLHsuep9MVSbcdDVpJ6niHxQnin1yNQAhhhAKhs4ycir/wz09p7K+nfUrexieVYj5h+ZgBk4/OuJ1bUbjVdVlkIWSaeQsxXoWPYewHA+laFld63YwLbWjwJEvQNHkn1JNY1HYzw656jqHsVj4b0CO+jnXWopNnOHkzzViLwxor3zT3F9bTEPvT5sY9q8e/tnxCP47Y/wDbKlGteI+oa3/791n7RnfyI9pu9Oub5zBdaxp0FmP9X5Q+YfjUEHh+xs4wsWqWc7b926SSvHv7a8TY+9bfjHQNZ8Rnlvsv/fuj2jDkR6vd+HxJdCT+3bOKDduaNX5Jry/4oW7aV4stb22kiYSxIy3CtvXcp5JH4Dj296gbVfED9TbAf9c6y9efU9Q052vfKItWWRNi44ztb+Y/KiM9UZVqacGaj6rpekardaQlhYq9rIyGYRNc7+fvAyErg8HAHGa9A0y5fWxpottRMf2q1O57hisfmIfm4HAyM8e1eGXUrreQSsAFkUJkd9oAGffGK9G8FXCy6Nc2jcy2Uguo8ckxsNsgH+f4q7V7yML21O//AOEXd3AuNfsgxOQI2rRXTo4Vi2ahp7lD97zMZ9/WvItT1LXYrue2hFvFCjbVyN7OOxLcZz14AHPSs9tT8QAcTwD6R1xOS6nYk+h7bNoFjc3jzy+IowHXHlB/lX6VTh8J6cjbZNTglRT8g39frXlEc3iMxJPc3sFtA3QtFlnH+yvU/Xge9TQ6prxuFi0zZk5G+RcyN+PRR9PxJo54roHI2eyxaS6TSP8A2hZxxhQqojgEf/Xpp06Ro2jOp2sWSVdnkyT9T3/lzXk1tqGpWcUt288MkqHCyKvymT0T1A6lu/AHByaV5e6su23Lx7kXLkjkueW/LgfhR7RdhcjPW7Tw3ZWkss0Op2k8jHJDy55qaOxf7TEBqNjFGoBK78E/5/pXjlpLqIEt0ZVVoEyvHBc8L+vP4VNdvqCRkbkcxyZ3Y/hcZH8h+dUqsbbB7N3PVtV0H+0XbOoW7gZIVZeCPSn6L4OjitxcTXUIIwU2zV5Ha3Op7JhHMm4KHUMOCQef0JrS+03ktpGTLtiI2lhkmCT39VI/HjPXIJ7WHYPZyPTZNFu7i+3XV5aCKMZi2z4OferNvpMqwkNf2c0hHBklyVHsTyK8Wvl1KJv30qnuCpJDD1B7im2mo3oU20jgxHo+MtGfUeo9R/I1Dqx6IpU31PXbnwjPcvsGsW6q3O2OUfN+H/16rW3gOW1m3/2lbtE/8Jm4ryedtYtpVbzI2B+aOVCcN7g/5Iq5Bqeqzf8AH/hm7Tx/fH1HRv0PvQqsewezfc9YPhKRcJJPblX+VUMucntiuZ+IRhsNHktrTBSe42A+qRADP4lQfxqDwDBr0mqSXtzdW8thbxkxPG3LTtwgKnlSOXPHRKwviZfK2rvawORbWiCBRnuPvfrgf8Brqpaq5z1NHYr/AAw0o614tYtcLBDZxb5HJx1IAFex3OiRBp5bWS2M0gwJHk6Cvn/QLq/sLZpLOJD9pO5mbrxnFXpdX15z92MfTNROok9i4U7o9ftfB0iJ5xureS4Jz/rOKG8L66SSL+yA9PMrx1dX8QdBKFH1NJ/aniD/AJ7/APjxrL23kX7HzLNsLO5D+Qxk2feAHIrTuNElt44ZZIm2zEBMcnJ9a9BsfB8ujzjy9DlnkfmWYRE9fSrl34Y1a4ljlsdMmijzuYzg5yPQVpyXJ57HkeuaZ9jt3hvInjEqkAgZ5rnPDeo3Glanb3MThLq1lDr6ZHY+xGR9DXv48PTyTme40W/82FSQDGSsh9q8t+JXhS+tSviW30u8tbcsI7xJISojOcK/0PT649a0guUynaR0viyxttUs7fXNPz9i1L97GB1jnx88Z92x/wB9L71zMcFraO8d2RJcp/y7luFP+2Qf/HRz64qz8O/EFkkM+gawd2lX5wxJx9nl7SD0BwM+hAPrXSv4TtP7VOm30DLe53K8Kf8AH2n95QP4v7w/GrqU1L3kTTm4+6zjVjk1GdXZzM5+VFUYAHoAOAPaproJo2yS5zDcSA7Aw+4P7319Pz9K9Gh8PWumBbi30K+laMjavksCzH8OnqakvvBsmpq1zf2j7pOTDIhP4VhyI25zymNLaQqyPnf933rU/s5reychHWSRf3vy/cTrt+p4J9sDua6/TPCZ+3bxo1yYbY/ukEJ5b1+grSn8PavqF2YpdNu1hGMyuhG4nqaVo9yrs820mGKadYYmzJKjSFcchQrAf1P5UW1m93Hd2sSF5EkDP/s8H/61eo2fhOezv5pTpkvnmPaJhEcKvZR68VBHorpczwxaHqTy3Ry0pgKKT9aVo9wuzy7T7ZX1KO2jDPMrDKAdB3q1FplzYSedJG8ar0JHccj+Ver6N4X1OC1kU6UbaQEhX2bmb8ay9f8ADGtyWL7La4d2cMpWInAB6VXJB9SeeXY4K7ska5E1p80Mykom0kEd1I9P/rVj3dpbxAyGVVhztYMeY2/un+h716voek6g4Nv/AGXdxBFH79rdsEjpilv/AA1KbmSW38M3F0WUCSSSPAcd+O9Z8se5fMzymCH7PGX377d+CGBKsKnfS4tvnWzSMOpTaS6D39R716lceGry4eOFbGeBEGQgtyenalisFtmaa7xBcW6kyzY2m1X/AOOEdB2B3HnaDcaSexEqljn9Ot7bw5okt9ehXkRslW/jnwQE/wB1ATn/AGi390V4h4jml1K/baxklnkPLdyTya7j4jeJkv7gW9viK3t12RoOAF/xOBn8B2ydL4W+BLy4t5Ne1PTbhpLhR9jRoiEEZ/jPHft7c966PdgrGGsncxbHTLeC1trKMNJhMBgpy3qc06e1ghf7Obtrdsg7GPXHTg9q9hTSbmWLzhZTQiA7PLS2bJ9xxWfL4J2zNql1YXMs6A+UTGWx+GKw5fM3voeLX+mMrmSHU4ZXIA8uZNhbA9R3qG31XU7KQTyJIrL8omV2jcD0EinkfXNe3f8ACHJJPBeXdjcSyAblVLZuD+VXD4e1S3sXgsdKmQSklvMi4IPtTUmjnqUIz1WjPCtQ8W6pewmE6heyIw5WW6BH5hRXtXwM19fEnhi78MeIyzxNEbOYvn95Ew+SQE9SvQn2Brj/ABRoMeha1o80tk0KyXPlylodqknHQ45ru49B1KDVBepY3CmBdkbCJv3gP8J4rTn6kU6DjfW55trXhZ/CWs3em3f7xonK/aWGNy9sD6VWQWUgLJOHA6lecV7L4yuPDur6daX99d2v9pw25V0lfaXiHRj/ALQ6EHn8q4/R9J0aTTWGh2Mt4Gfa0luA67u44rGpSd7nVTnFRSOGxYMcLdL7jvSmO2XC+eMk4A9a9EfwHLDKL3+yjIzLgokRJB9TRB4FMMbXzafcSSH5lDRn5CPbFZchtznAS2k0S+ZMhSFR94ikiNhIof7QMeoGRXoF5pU1xbfZ57W8m84YCxWbgfjkVPa+D9VS0jthobrDgADaFwPXpTcBKp2PPCtqzKschYscAAdTS3Wj3TQywm2ZkmUofYHg16lN4Yjt4YLRtJuZJUIZWWBic/UCmHw3rEltNLd6XcLsb5IYQSzD60lB30Kc01Znz5d6PcJokqXSiK6hk8yJW6uBwfz6/gKveENXOm39rfKNwiO2VB/FGeGH5cj3Ar2uTwBLdRefcaVcojL/AKlgXevIfHHhm78H64oktZoLG8y9uZVI/wB5fwz+RFdNOVnqckopLQ63WtJSR/NinhSGOMOszuFRoD91snrtztwOcFKw/O0+3G+zlS4dfvTyLlVP+yvT8Tn6CtXwVqCapZDw9csnmjc1g0n3HyDvgb2Izx7nHIWuq0Hwvpkunz21pZTTRO5WeBY9zQN3VsdT6EdRg9KKtJN8yKp1Le6zz+KA3gNxJNuRjl7iRvlUepJ/z6VoR2E00K29jGywSffnZceYPUnso64/PNeht4T+yWUNhb6RcXNvGdyI8ZwD6njk0ybRddvJltYdMuYoVGZgilRsHRR7k9fYD1rm5E2dHNY8+NkXuY5Iwz2dou5Rj7wHOT7s3X6+1Z3lRSs8j3CsckuR69817D/wjsiWbW8VlcWgxlgYGJ47e9YA8IKs0qwaNf8A2eU4l/0dgWPr0qvZroJT7nBzLEkEVqk6sXIkY9stwo/Ln/gVWmhE1xPFEnmrLGCmzn7oBH8jXoZ8FS21lug0OdlkfcweP5ye39BU+l+FZtOt1ZNOn3KAohSI5H4/jRyIOc8qgRbW7VLhhE2cMjdcHg/zq7pZijuntpJFkSQhJFHPQ/z64969Dfwbc3d7HczaS8crA8PGWBHvVfUfCjWq3Mlnpc6TMuWZISeamVLsUqmmpxGo2Ysrg2d64aNjujI+8Af4l/qP61RudNWDa7SLtYZV+isP89q9Ms/B8s1tDLLptxdXA+ffLGf3fHQUmoeG5LuI2l1o9w0EvJ2xHGfUccGhUu4Op2POLY24QxPKkkTHLIW7+oPY+9WY9O3vGtvILhZXEcZQZJc9FI7Mf17V1Nh8OfJmwun3DxsvyqYmH51v6TodroEE0bIttc7DJLIG2mzi67iezsM7f7oy3pVRoXdiXWsrmfdyQ+FfDjRho5Ht2ZInXkT3bDDuPVUA2j2Vz/FXid95l9fxWiSEmV8F2PQd2P6mun8f+I11O6zbp5NlbJ5VrEONiD+LHqcD6AAVq/DvwXeXdkNSvdOuDLeqGti0DbUi7Nn/AGv5fWuvSKsjlV5O7MxLSIKkFo6OVG1VXk8UXFldIybrcouPmbFej2/hIWs6yW2nXH2qPP3YSAaluPDWq3UZFzZ3EIkHKpGWIrm9m2dXPE8tFvB94zr78077Pb/89xXdzeBWntWiTRrmMqcDdGwLH1qn/wAILer8v9mz8cf6pqh0mUqi7n0cLq3zzKM+lL9sg5/edKxxeWr8Ake4FJ9tt9u7bnuDiujlOW5sfbICeZR0qtqJ02/sZ7C9VLi1uYzFLE4yrqRyKzxfWhG0Ag47r0okv7eJeVZ+OAByaOULnyj8Q/CN54D8SmBJWuNLuGLWN0R95euxv9te/rwa6/wb4qsdZ0+HRdaleCS3IazvUbD27Dpz2A7H04PGCPZvFFppPiTQ7jSdSsBPb3A5DHBRuzKRyGHYivmPxl4R1jwNqKtI7XWnO3+j6hGuBnsr/wB1v59q1hKxnKNz6a8O+MJrWVNL8WyLHcucQamvENyOwb+4+McdDXYi8tn+bzc56Zr5W8J+PjBANP1iFL2zcbWjfBwPb/D+R5r1Lw5qtzEiy+H79NTsVGTp10+HiH+w55H45HvRKlGWqCM3HRnrIurZRjzs+/NI15bFx+94Xnp37VyFr4u0qRxDcpLYXJ5MN0oTP+6Tw34GtH7XFtDspG7B6Vk6bW6NFJM3ReW5eP8AeHnJ5B/z3pJruAmMiTIEg7H3H9axftsG8EZAA4qK4uYNhI3ZBHf3FLkDmOk+1wdPMx+BqOO5t1QhpejMOh9axBeRr/ASCOGDZxTVuYx5rgyEKcnOAFGBySaOS472Ni2vbcPMgl+6+Rwe/wD9fNStd28bAeaNrk446Hv/AI/nXIf25AJCtjA+oOc8QEbQe2ZD8vr0yfauT8VeLbO2tnGrXSTDtYW7fucj/no/V/p0/wBkdaqNG25DqdjsPE3imJ7V10y6SO2jYGXUjyFPpD/ebtu5HpuPFeA/ELxqkq/2bpoMNtGSfvZLMerMe7Hrnnr3PNY3jTxzdaqSNwjhXhVQbQo9AO38/euh+F3wrn12aLXfF0cltpgIeHT2yslz6F+6p7dT7CtNIqyJ1k7sg+DPw4/4S7UI/EPiJTHoFu+6KGQEG+cHp/1zB6nv0HevqmKe3CKiuAoHAAwAB6e1ZMTWUMaQQoIo4lCpGihVAA4Ax0AqYzQjqcZ6cisWru7NFojV+0Qgf60Uonj/AOeg/A1ivLEUyr7AT1zzRmMDd5xz9adkFzaNxEODMKT7RCf+Wq/nWKLiJMkuDj1NSC7ttoJKnHvRyhcoeN/C+geMLWzt9Zln2Wc/nxi3k2HPTB4PBrjf2hL+5tvC1obO78iDdIsqEZVztXapz0ON2D1zXfm9typ2nDdunWo7lrS7gaG5t47iF12ukiB1b6g9aTj2A+N7e415kkttNiuxaXDnZDBGW8wEY5wPmOPWvRfgvpfiOHx3p8l3pF7aJZssks8sTxoke1gQd2AS24cDuBxX0LE9pbxpDAqwpEoCJGAoQDoAB0FKLiJiAHfn1aqk+ZWZKVnc2FuIT0lBp4mT/npWP58eMGTH41C9zAM5cnnA5qeUq5t/aIweXIx2waT7RAePM5rEW7hQ5V1z1GSamN5bk5yCM80cg7mv9otwcecPzpDcQ5wJRWO95bYyUJ54pov7dMZjb8afKK5s/aYB1lHtmub+IXhnSfGvhq40i9kVJD+8trgjJglHRvp2I7g1eS/hZseXj1PXFK11bhiSD+VHKFz4xuLfUdA1ifRtVie1u7WTa2DyCOQynuDwQRXsXgTxXc3l3DPa3EVv4jhj2sr8RanEOzY6P+oPI4yB2XxR8FaT4309XjlSy1i2XFtdkcH/AKZv6qfzH5ivm2T+0dB1WTStVt5LW7t3GVbgg9mRu47gitoy7mcon2ToXiew1m3/AHLvbXqNtntJh+8gbHUjuvow4PFbAuLZAP3uAB7181+HvG0V21uNZuZLa8hGINXtuHX2kAHI9eCD3Gea9UsfFMkMMR1e3WaB8EanZDfCy+rKMlfqMr70nRT1iCqNfEd/HcQkZMmG6mmyXtsJVDS8L83Q9e39aybfVbK6iWWGVZYn6PHhgfxFIk9o+5mJJY578DtWfLZ6l37GlJeW7zwIJGOW3fdPYf4kVNHcW/nTESAcqf0FYwnt/OLoCQq9P8/hTlvbQSyfeBOKXKO5rQXUAXZ5oypIH0zx+mKVp4RNu80Ydf1H/wBY1jR39qkrDacMAQSM9OD/AEp099asitjG0/3ccdD/ADo5QuapuYkmVhKMN8jf0P8AMfjTvtVsh/1oAJ/I1z99qel2q7bp2gdwdke0mRz/ALKDk/liuX17xI0VoTqE39lWrrykZD3Vx64xwgPtz6stVGkS5nTeJ9fVPMsdNkQ3kPzS3THEdmOpLHu2P4P++sCvAvHviqK4ibTtPmka1Ll5ZpD893JnJdif4c8++B0AAFTxj41N3B9gs41s9Oj+7bI33u+6Q/xHvjpn1PNUvh/4GvvHF4t9ftLZ6ErZkuMYe4wfuR/1boPc1ppFWROrd2XvhH4IbxnrX9paspXw/ZyZkJB/0tx/yzHt/ePpx1NfVKSwIoVCEVRgBRgADoAOwrntLTTNOsYNPsoktLW3URxRIMBVHb+uetWhc2ucGcewNZtX3LWhsG4iyMScmlMqcfMPzrHM0OcCX8c4ppuCg4LY9QankHzG208Y6yAfjSfaYv8AnrWGLtX4YA++aX7TF2x+dLkC5O2lWbD52eMHsGzmkGk2wbajOG+uT+PpTH1KKaVl8/7PEOGlK5ZvZR2+pqRNR06JAiSlEHX5SSfqar3haDE0q2Vgpd5nH3uigflUi6fBCNkJeSQ8kMf5+gpw1bTgCqThVHfaaY2qWiJ+5mAJ6llPB+lJ8w9BDbBGKyq5Y9EVlOf04qC906xvLKW31C3aW3mXbJbzKrK49COePepo9SskHM252OScE/iarf2lZF2aWRtoONpX731x29qVmPQ8V8afA+Uo+peC7kKhOTpl42Mn0ik/o3515VLda34Y1EWmp293pl3GciOcNGw91Pf6ivsJtU07PmPdAv0GIzgew4rJ1mTwzq0BtdfgttRg7QzwGRU+mRkH3FVFyRLSZ4PpHxMujELfU447uA9RMgbP49/xzXVaV4x8MnHkG80tvW1nIT/vknb+lV/EPww8A3cssmk6rfaExPyxQo1xFn6NyB7ZrzzU/h7rlnLItlrVhexJyrSRywM4+m0j9a1VSxm4Hs1v4osJGLQ+JpW4xi4tEb+SirUviGBoSsmu2u0jBIsjn/0KvniXQvGlvIY10W4uCON1u29fzoGj+NQfm8NagNp67Kv2iJ5Ge/S+LdMQktrzjB6Q20cf6sv9axNV8eeHocyYbUJfW5kaXn6H5R+BryS38L+NrwA/2U1qhOC1zJtx+HWum034UajOVbVvE0FvGfvJZ27yt+bbR/OpdTsNQGeJvidqN7G0ELeRBj128fQf1zWDoOheL/HV0E0axmuIicPeT5SBB/vng/QZPtXtnhn4cfDnRdl1Laya3eLjMmoEuufUR4Cj8c16NaarpsEKrGyKoGBGibVUegGAAKzcm9i1FHC+Avg1oPhww32qznWNa+8sjLiGE+qIepH95ufYV6Q+mwKozcSlmPHTOfyqCLUrEs0zXSg9Mc8U8atYGXc9wny8LkH/AAqNS9B0ukQKu+WeWQL2wKamkWucGWRhjcwbjFPbUrEkM1whROehqFdRsmlkfzjh8YO04AFF5BoSnQ7Y4fzpEA5KrjFLHo1qw3mRwD0HB4px1SxKlfP3se3NB1OxjXH2lTgYHWi7FoCaPbbiytgdBlQf5046TDI5VJWQLzgAc02HVLFcbrhRzk8Gmx6nprzORPHub/YJP54oux6Dzo9p5u3e4OMkgjJpzaXFvCLNJg8nNC6pZeaWaYDsPlP+FI2q6eZgwuQcd8GjUNAbSbVWQqzlj1LHNK+mW3y5HOecUyTVrEyIftSqB3wf8KWTVLFlA+0DIOc4P+FGoaCnTrQAkwfMTjc2Ke2nQKhbvn0HFRNqlgEIa8D56Aj/AOtT21bTyhxcr0/un/CjUNBzaZbiNirMD68UxdNthxvdy44JA4py6tpxjG66TOMY5qGTU7JoQIrlPMRgRgH16flkU9RaEo0uARsfMkfPIBI4pU0u2K53O2egJ6UR39juI89Dz1OeaVb6ygLATIF68DilqPQWHTbfG4bm9sjGaVbG3kzkM3YqahTVtPaUlblBzg9cA086jZB94uFOeDtpagC6ZasTuU8HkZrnPGfgHw/4usfseqRMk0QJguYiBJFn0J6j1B4roZdRs+G+0oSvHXrUc2oWBUMLmMMvTH8qNQPlLxt4B8U+BJ3mkibUdKB+W+tlJCj/AKaL1T8ePeqfhnxre6XJusrsojHLxA7o3+q+vuOa+spdY0tovmvIUbnGTn8DxXnXij4Y/D/xQ0l1Dt0TUH5M9hhFLHu0f3Tn1GDVqbW5LimclpPjfRrtzNc202nXDD57iwkKlv8AeXPP47q7Sx8S+Yi/Y9csL4dku08t/wAxj+VeR658I/F2mSs2kajp+s26/dAk+zysPQB+D/31XJXUXiXQ2P8AaWkahaEdWMRZcf7w4rZVL7mbhY+nYNWvW3PLpUUgJ4NtfAADA/vLUo1S5aRv+JDOyFQBm8jBzz3Ar5ah8YzxYxdtGfckYqeTxxPIoEl4XHXljRePYLS7n0pcarLDIkhhsbALncbq+LZBHQgKP59qxtS8XadHlZtdaYsCDHpcG0H2LnJ/JhXz6PEf2lz9nj82U/8APOMsTWxp2ieNdYK+Vp32aFuDNezrCg+oJz+lHOlsHK3ud1q/xAS2jdNMt47dpOGkJ8yZvqx/rn61wVzrGra7fix0+K51C9nPEMIMkjn3PWvRPD/wbsMrc+JfFcdyFOXstMO0fQuefyA+texeHdL8K+G7I2/h+1s7BSB5nlnLyf77HLE1nKbZaijy3wB8FCxj1XxrICwIZNJiOVB/6at3+g49T2r222sraKFIIolhRFCpGoChQOwAHSoBqMDEBWXPQPvXH8+lStdWoG0XMIcc5DfyrPUvQle2iJIkjLcdsZPvSRWNiwBwWz0zUX9qWZUB7qHb2bdTJbuxVvMW+iRu5LfKw9Go1Asf2baAjzFLD3x/OhNNtozwHA9QabBqdoykNMgI4YE5x7j1HvUi6hZDlbuNh/vUagM+xW6t8wdl9SABS/YIPR/0pWvrQHK3kQH93PNN+22J5N1H/wB9UtR6HLEqSMtjPseDRtLcqQQD6VPtdewxUUlwkIIdjwOFUcsfatzMjZcHaQ3zdOKADt5PHtwf5U6JWMwmlJMuMBG6Rj0+vvUhZuoB/DFIZVZSTwy/jk03uAf0FXM8E4xnsKjcY5JPHIzTAosF44fmmExZ24Knqcirozx7+1S8Bc56/rQBlskRyPlyOmRTPKV5NxVUC8DPGa1wvGGA+XpzSFAeqjuenakBQjjhA27uh5wOlKYoQxcOCSKu+WgAIGP6U1o+cAn1yaAK3lxg4JHHXtSfZ0I7CrPlMeMDjtj+dIRIp+XK5689qAK+xBghiQe46GkJwTmQtkZwF7VYYMvzEj88/pUY35w7HHTIFADQFCZ2sTn86erx5KYw5PYZOKd83Bz8q84Jx0ptuVaMykjfLz+HbmkAriFR83OOlCCAZAC5J9DipYxgHcVPtTgpDZIyeoHSgCFAC25UwewOaHzuBVQBjJ+WpwzKAADkcemKVXU5BJye9ICo2GAGCR9KId0bNtWQbjxx2xVsbeVB4p23BDA8Z9etAFMO/IZ+/TaeKVWbOdwHbpVgq7EnHU5zn0phRNmSeD15oAjYlnGVyeg65/KgNJnoxI6E1I8ZLAqSecZz3pAkgOfyJPSmBC2FTewBxyad53AKKVz0yuafMp8iQN82VP3qRCTFCApGVA6e1MQxnVjiVlx15B/wpySQ44LHnjIP+FTKvBBYDPr3p4C9MglenQUhkYePaSB82OyGjeMKolOD0+SpigLAnAX3Oaaw34AOM8DmgCuxcP8AK4I2gltmOfehpWOQGwB7cVZWNlGD/EKawQHoN3Y5osBAHIAKuOnYYqNhJu+Udun+etWvKjYg8AH0prCQAbdxyPTGaAKDqXGCpHPXrioxbhiR5j5x2PpWliRiWUNkjkk0hDAbSMN64zRYZnlGkT/WMduOOpqFtPtmfLxxvnrlRV9SYbnZnAlH05H+TU4UjktkE9zSsguYv9i6Ux+bT7U+xhU5/SnR6HonzE6bZf8AgOo/pW4pDexHtQckkDt6DNOyC5kR6PpKj93Y2ik85WJRQbG1UqI4olweCBj9K2F2sNpxjv2pGTaW2Y/rRZBczILSA4Eca7uhCCrMdqi8k4OMkCrHlsBlRnGeTSCHf3C44PFADfKVRhG+uCKDGxHyv0+lOEOAenPT5fSmyI3bAGe3NPUQoGOhx6dqUqwGSRt69uKYQ7fKQHPTpSortkbVA9xii4WBSqNtMm5XOFKt0PoaeHAOOFx60hjXGTjI/CleJNwwAD64yPzphYekitxuB54NBa2ycuv5ihYigwdvBz+PvTf3XcL/AN80BYvt0H0/oazbn/kIWP8AvmiikwRPL/rP+AH+ZqUf6o/7p/mKKKYAfuL/ALwqsev40UUATH76/QfyqN/v/hRRSAb/ABxfT+lPH33/ABoooAUfeWlP3j/u0UUAEv8AqU/4FTl6n6H+VFFAEa/fP0X+tMk/1ifU0UUAQz/6qT6GkXpH/uL/ADoopAWrj/Xx/SkP3E/3P60UUwGx/df6UD78f0/pRRSAdD98/hUh+6v0/pRRQBFL/rD+P8qib/j5f8P50UUDGxf6yb/f/rUi/wCub/PeiigQl3/qrj/cP8qhtf8Ajyg/65p/WiihB0HH7kn1pR0P0WiimAkn+rP41JadV/36KKALNz/rz+NVI/8AWyfVaKKAJ2/492/z3pi9B9FoopASr/HUDf638f8AGiigZDc/et/+ug/kasn74oooAcfuL/vClXr+f8qKKYDV+6f89qlb/VmiigQh7fhSRdD9aKKAHS/eFJ3oooAjj+430P8AWkb/AI95P89qKKAIx/qB9BU8X+qf/eFFFMAl6H6VXb7x+tFFAH//2Q==';
-  const letter = `<clipPath id="photoShape"><rect x="6" y="14" width="136" height="84" rx="10"/></clipPath><image href="${bicycle}" x="6" y="14" width="136" height="84" preserveAspectRatio="xMidYMid slice" clip-path="url(#photoShape)"/>`;
-  const names = ['Tickets', 'Trains', 'Lost property', 'Bicycles'];
-  const stripes = (x, y, w, count) => Array.from({length: count}, (_, i) => `<rect class="fill-${TINTS[i]}" x="${x}" y="${y + 17 * i}" width="${w}" height="11" rx="3"/>`).join('');
-  group('kind', flexible => {
-    const count = flexible ? 4 : 3, winner = flexible ? 3 : 1, top = flexible ? 16 : 32;
-    const parts = names.slice(0, count).map((name, i) => {
-      const y = top + 34 * i, on = i === winner;
-      return `${on ? `<rect class="soft-rose" x="322" y="${y - 2}" width="212" height="31" rx="7"/>` : ''}<rect class="fill-${TINTS[i]}" x="332" y="${y + 6}" width="15" height="15" rx="4"/><text x="358" y="${y + 20}" style="text-anchor:start">${name}</text>`;
-    }).join('');
-    $('coverArt').innerHTML = `${letter}${flexible ? stripes(26, 106, 96, 3).replace(/height="11"/g, 'height="9"').replace(/y="(\d+)"/g, (_, y) => `y="${106 + (y - 106) * .76}"`) + `<rect class="fill-green" x="26" y="${106 + 51 * .76}" width="96" height="9" rx="3"/>` : ''}
-      <path class="flow" d="M154 82H180M174 76L180 82L174 88"/><rect class="soft-rose" x="190" y="34" width="92" height="98" rx="12"/><text x="236" y="${flexible ? 90 : 62}">Model</text>${flexible ? '' : stripes(206, 74, 60, 3)}
-      <path class="flow" d="M288 82H312M306 76L312 82L306 88"/>${parts}
-      <text x="74" y="181">${flexible ? 'Message + classes' : 'Message'}</text><text x="428" y="181">Answer</text>`;
+  const post = [
+    [['“I paid twice', 'for my 09:05', 'ticket.”'], 0],
+    [['“I left my', 'umbrella on', 'the 09:05.”'], 2],
+    [['“Can I bring', 'my bike on', 'the 09:05?”'], 3]
+  ];
+  const last = post.length - 1, waits = [1000, 600, 600, 1900], button = $('playCover');
+  let flexible = false, message = last, beat = 3, timer = 0;
+  $('coverArt').innerHTML = `<text x="270" y="18">Which team should get this message?</text>
+    <rect class="soft-rose" x="196" y="56" width="164" height="160" rx="12"/><g class="slide" id="modelName"><text x="278" y="0">Model</text></g>
+    <g class="slide" id="bubble"><path class="card" d="M18 0H146A10 10 0 0 1 156 10V68A10 10 0 0 1 146 78H42L30 88V78H18A10 10 0 0 1 8 68V10A10 10 0 0 1 18 0Z"/><g id="words"></g></g>
+    <g class="slide" id="plus"><path d="M82 117V129M76 123H88"/></g>
+    <g class="slide" id="teams"><rect class="card" width="148" rx="8"/>${DESKS.map(({name}, i) => `<g class="slide"><rect class="pick" x="3" y="${4 + 24 * i}" width="142" height="24" rx="6"/><rect class="fill-${TINTS[i]}" x="11" y="${10 + 24 * i}" width="12" height="12" rx="3"/><text class="team" x="31" y="${21.5 + 24 * i}">${name}</text></g>`).join('')}</g>
+    <path class="flow" d="M164 136H188M182 130L188 136L182 142"/><path class="flow" d="M366 136H390M384 130L390 136L384 142"/>
+    <g class="reply" id="reply"></g>`;
+  const [enter, leave] = $('coverArt').querySelectorAll('.flow'), rows = [...$('teams').querySelectorAll('g')];
+  const place = (id, x, y) => { $(id).style.transform = `translate(${x}px, ${y}px)`; };
+  function arrange() {
+    place('modelName', 0, flexible ? 142 : 88);
+    place('bubble', 0, flexible ? 28 : 97);
+    place('teams', flexible ? 8 : 204, flexible ? 136 : 108);
+    $('plus').style.opacity = Number(flexible);
+    $('teams').firstChild.style.height = flexible ? '104px' : '80px';
+    rows[3].style.opacity = Number(flexible);
     $('caption').textContent = flexible
-      ? 'The list of classes is part of the input. We add “Bicycles”, and the message about a bike goes there straight away.'
-      : 'The three classes are built into the model. A message about a bike belongs to none of them, but it has to go somewhere.';
+      ? 'The list of teams is part of the input. We add “Bicycles” to the list, and the question about the bike goes there straight away.'
+      : 'The three teams, or classes, are built into the model. None of them deals with bikes, but the model has to choose one anyway.';
+  }
+  function show() {
+    const [lines, best] = post[message], team = best === 3 && !flexible ? 1 : best;
+    if (beat === 0 || !$('words').innerHTML) $('words').innerHTML = lines.map((line, i) => `<text class="said left" x="20" y="${24 + 21 * i}">${line}</text>`).join('');
+    enter.classList.toggle('on', beat === 1);
+    leave.classList.toggle('on', beat === 3);
+    rows.forEach((row, i) => row.firstChild.classList.toggle('on', beat > 1 && i === team));
+    $('reply').style.opacity = Number(beat === 3);
+    if (beat === 3) $('reply').innerHTML = `<rect class="card" x="398" y="118" width="138" height="36" rx="8" style="stroke:${PAINTS[TINTS[team]]};stroke-width:2.5"/><text x="467" y="142">${DESKS[team].name}</text><text class="hush ${team === best ? 'right' : 'wrong'}" x="467" y="178">${team === best ? '✓ Right team' : '✗ Wrong team'}</text>`;
+  }
+  function stop() {
+    clearTimeout(timer);
+    timer = 0;
+    button.textContent = 'Play';
+  }
+  function wait() {
+    if (message === last && beat === 3) return stop();
+    button.textContent = 'Pause';
+    timer = setTimeout(() => {
+      if (beat < 3) beat++;
+      else [message, beat] = [message + 1, 0];
+      show();
+      wait();
+    }, waits[beat]);
+  }
+  function play(from) {
+    stop();
+    [message, beat] = [from, 0];
+    show();
+    wait();
+  }
+  button.onclick = () => {
+    if (timer) stop();
+    else if (message === last && beat === 3) play(0);
+    else wait();
+  };
+  group('kind', index => {
+    const first = !$('words').innerHTML;
+    flexible = Boolean(index);
+    arrange();
+    if (!calm.matches) play(first ? 0 : last);
+    else {
+      stop();
+      [message, beat] = [last, 3];
+      show();
+    }
   });
 }
 
@@ -1348,33 +1433,65 @@ function bars(list, x, y, w, {gap = 27, room = 112, tall = 14} = {}) {
     steps = 0;
     loss = -mean(ready.map((h, n) => Math.log(softmax(scores(W, h))[answers[n]])));
   }
-  /* The regions, traced on a fine grid. Where classes meet inside a cell, each one keeps the part where it beats the others. */
-  function regions() {
-    const cells = 44, marks = Array.from({length: cells + 1}, (_, j) => Array.from({length: cells + 1}, (_, i) => [i / cells, j / cells, ...scores(W, features([i / cells, j / cells]))]));
-    const won = W.map(() => []), leader = mark => best(mark.slice(2));
-    for (let j = 0; j < cells; j++) for (let i = 0; i < cells; i++) {
-      const cell = [marks[j][i], marks[j][i + 1], marks[j + 1][i + 1], marks[j + 1][i]], here = new Set(cell.map(leader));
-      here.forEach(k => won[k].push(here.size === 1 ? cell : [...here].reduce((shape, rival) => rival === k ? shape : shape.flatMap((a, n) => {
-        const b = shape[(n + 1) % shape.length], p = a[k + 2] - a[rival + 2], q = b[k + 2] - b[rival + 2];
-        return [...(p >= 0 ? [a] : []), ...(p >= 0 !== q >= 0 ? [a.map((v, m) => v + (b[m] - v) * p / (p - q))] : [])];
-      }), cell)));
+  /* The background. Each pixel mixes the three colors in proportion to their probabilities, as beams of light would mix. */
+  const sheet = $('blend'), ctx = sheet.getContext('2d', {willReadFrequently: true});
+  const toLight = v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4, toByte = v => 255 * (v <= .0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - .055);
+  const pure = remember(() => W.map((_, k) => {
+    sheet.style.color = PAINTS[TINTS[k]];
+    ctx.fillStyle = getComputedStyle(sheet).color;
+    ctx.fillRect(0, 0, 1, 1);
+    return [...ctx.getImageData(0, 0, 1, 1).data].slice(0, 3).map(v => toLight(v / 255));
+  }));
+  const bytes = Array.from({length: 4097}, (_, i) => toByte(i / 4096));
+  let blended = '';
+  function blend(size) {
+    if (blended === (blended = `${size} ${W}`)) return;
+    const colors = pure();
+    sheet.width = sheet.height = size;
+    /* Money and time add to the score separately, so e to the score is a factor for the column times a factor for the row. */
+    const zero = features([.5, .5]), along = axis => W.map(row => Float64Array.from({length: size}, (_, i) => {
+      const v = (i + .5) / size, h = features(axis ? [.5, 1 - v] : [v, .5]);
+      return Math.exp(h.reduce((total, x, n) => total + (x - (axis ? zero[n] : 0)) * row[n], axis ? 0 : row[4]));
+    }));
+    const across = along(0), down = along(1), picture = ctx.createImageData(size, size), data = picture.data;
+    for (let j = 0, at = 0; j < size; j++) for (let i = 0; i < size; i++, at += 4) {
+      const a = across[0][i] * down[0][j], b = across[1][i] * down[1][j], c = across[2][i] * down[2][j], all = a + b + c;
+      for (let n = 0; n < 3; n++) data[at + n] = bytes[Math.round(4096 * (a * colors[0][n] + b * colors[1][n] + c * colors[2][n]) / all)];
+      data[at + 3] = 255;
     }
-    return won;
+    ctx.putImageData(picture, 0, 0);
+  }
+  /* The boundaries, traced on a fine grid: where two classes tie, and the third is behind. */
+  function borders() {
+    const cells = 44, marks = Array.from({length: cells + 1}, (_, j) => Array.from({length: cells + 1}, (_, i) => [i / cells, j / cells, ...scores(W, features([i / cells, j / cells]))]));
+    const between = (a, b, p, q) => a.map((v, n) => v + (b[n] - v) * p / (p - q)), lines = [];
+    for (let j = 0; j < cells; j++) for (let i = 0; i < cells; i++) {
+      const cell = [marks[j][i], marks[j][i + 1], marks[j + 1][i + 1], marks[j + 1][i]];
+      for (const [k, rival, third] of [[2, 3, 4], [3, 4, 2], [4, 2, 3]]) {
+        const ends = cell.flatMap((a, n) => {
+          const b = cell[(n + 1) % 4], p = a[k] - a[rival], q = b[k] - b[rival];
+          return p >= 0 !== q >= 0 ? [between(a, b, p, q)] : [];
+        });
+        if (ends.length < 2) continue;
+        const [a, b] = ends, p = a[k] - a[third], q = b[k] - b[third];
+        if (p < 0 && q < 0) continue;
+        lines.push([p < 0 ? between(a, b, p, q) : a, q < 0 ? between(a, b, p, q) : b]);
+      }
+    }
+    return lines;
   }
   const paint = figure('plane', width => {
     const wide = width >= 500, P = wide ? Math.min(330, width * .56) : Math.min(width - 26, 290), left = 26, x = v => left + v * P, y = v => P - v * P;
     frame = {left, P};
-    let art = '<g opacity=".2">';
-    regions().forEach((shapes, k) => {
-      art += path(shapes.filter(shape => shape.length).map(shape => `M${shape.map(h => `${x(h[0]).toFixed(2)} ${y(h[1]).toFixed(2)}`).join('L')}Z`).join(''), `region ${TINTS[k]}`);
-    });
-    art += '</g>' + box(left, 0, P, P, 'framed');
-    inputs.forEach((h, n) => art += dot(x(h[0]), y(h[1]), 4, `word ${TINTS[answers[n]]}`));
+    Object.assign(sheet.style, {left: `${100 * left / width}%`, top: 0, width: `${100 * P / width}%`});
+    blend(Math.round(P * Math.min(2, devicePixelRatio || 1)));
+    let art = path(borders().map(ends => trace(ends.map(h => [x(h[0]), y(h[1])]))).join(''), 'border') + box(left, 0, P, P, 'framed');
+    inputs.forEach((h, n) => art += dot(x(h[0]), y(h[1]), 4.5, `word ${TINTS[answers[n]]}`));
     places.forEach(([a, b], n) => art += text(x(a), y(b) + 5, DESKS[n].name, 'label dark strong halo'));
     art += text(left + P / 2, P + 18, 'about money →', 'tick') + `<g transform="translate(14 ${P / 2}) rotate(-90)">${text(0, 0, 'about time →', 'tick')}</g>`;
     art += dot(x(probe[0]), y(probe[1]), 12, 'probe') + text(x(probe[0]), y(probe[1]) + 5, '?', 'on-probe');
     const list = guess(probe).map((p, i) => ({name: DESKS[i].name, p, tint: TINTS[i]}));
-    if (wide) art += text(left + P + 24, 34, 'The question mark belongs to', 'label', 'start') + bars(list, left + P + 24, 52, width - left - P - 24, {gap: 34, room: 104});
+    if (wide) art += text(left + P + 24, 34, 'The new message goes to', 'label', 'start') + bars(list, left + P + 24, 52, width - left - P - 24, {gap: 34, room: 104});
     else art += bars(list, 0, P + 36, width, {gap: 25, room: 104});
     return {height: wide ? P + 24 : P + 112, art};
   });
@@ -1382,7 +1499,7 @@ function bars(list, x, y, w, {gap = 27, room = 112, tall = 14} = {}) {
     const right = inputs.filter((h, n) => best(guess(h)) === answers[n]).length, p = guess(probe), k = best(p);
     const corner = probe[0] > .6 && probe[1] > .65 && steps >= 20;
     $('planeNote').innerHTML = `Step ${steps}. <strong>${right} of ${inputs.length}</strong> messages are on the right side, and the average loss is ${num(loss)}. ` +
-      (corner ? `The question mark is far from all the examples, but the model still says ${DESKS[k].name}, ${percent(p[k])}.` : `The question mark goes to ${DESKS[k].name}, ${percent(p[k])}.`);
+      (corner ? `The new message is far from all the examples, but the model still says ${DESKS[k].name}, ${percent(p[k])}.` : `The new message goes to ${DESKS[k].name}, ${percent(p[k])}.`);
     $('stepPlane').disabled = steps >= longest;
     paint();
   }
@@ -1575,7 +1692,7 @@ function bars(list, x, y, w, {gap = 27, room = 112, tall = 14} = {}) {
     let art = '';
     for (let k = 0; k < 4; k++) {
       const y = 22 + k * gap;
-      art += box(0, y - 14, 11, 11, `bar ${TINTS[k]}`, 'rx="3"') + text(17, y - 4, DESKS[k].name, `label dark ${k === 3 ? 'strong' : ''}`, 'start');
+      art += text(1, y - 4, DESKS[k].name, `label dark ${k === 3 ? 'strong' : ''}`, 'start');
       if (!W[k]) art += box(1, y + 2, width - 2, tall, 'vacant', 'rx="5"') + text(width / 2, y + 20, 'no row yet', 'tick');
       else for (let i = 0; i < depth; i++) {
         const v = W[k][i];
@@ -1599,7 +1716,11 @@ function bars(list, x, y, w, {gap = 27, room = 112, tall = 14} = {}) {
     mood('newNote', bikes < .5 ? 'bad' : bikes > .8 ? 'good' : '');
     return {height, art};
   });
+  $('exampleStops').innerHTML = counts.map(n => `<i>${n}</i>`).join('');
+  const stops = [...$('exampleStops').children];
+  stops.forEach((stop, i) => stop.onclick = () => { level = i; show(); });
   function show() {
+    stops.forEach((stop, i) => stop.classList.toggle('on', i === level));
     $('exampleValue').textContent = counts[level];
     $('examples').value = level;
     $('examples').setAttribute('aria-valuetext', `${counts[level]} examples`);
